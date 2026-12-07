@@ -1,30 +1,11 @@
-import * as en from '../data/en';
-import * as de from '../data/de';
-import * as uk from '../data/uk';
-import * as ru from '../data/ru';
 import {
   captureLocaleText,
   finishLocaleTransitions,
   transitionLocaleText,
 } from './locale-transition';
 
-export const locales = ['en', 'de', 'uk', 'ru'] as const;
-export type Locale = (typeof locales)[number];
-
-type CopyShape<T> = T extends string
-  ? string
-  : T extends readonly (infer Item)[]
-    ? readonly CopyShape<Item>[]
-    : { [Key in keyof T]: CopyShape<T[Key]> };
-
-const translations = { en, de, uk, ru } satisfies Record<
-  Locale,
-  CopyShape<typeof en>
->;
-
-export function isLocale(value: unknown): value is Locale {
-  return locales.some((locale) => locale === value);
-}
+import { isLocale, type Locale } from './locales';
+import { translations } from './translations';
 
 export function getLocale(): Locale {
   const language = document.documentElement.lang;
@@ -50,10 +31,10 @@ function flatten(
 }
 
 const dictionaries = {
-  en: flatten(en),
-  de: flatten(de),
-  uk: flatten(uk),
-  ru: flatten(ru),
+  en: flatten(translations.en),
+  de: flatten(translations.de),
+  uk: flatten(translations.uk),
+  ru: flatten(translations.ru),
 };
 
 export function localize(scope: ParentNode = document) {

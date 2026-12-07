@@ -18,12 +18,22 @@ if (field) {
     star: data[Number(node.dataset.starIndex)]!,
     offsetX: 0,
     offsetY: 0,
+    magnification: 0,
+    refractionX: 0,
+    refractionY: 0,
     attributes: new Map<string, string>(),
   }));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const colours = matchMedia('(forced-colors: active)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
+  const reducedTransparency = matchMedia(
+    '(prefers-reduced-transparency: reduce)',
+  );
+  const visibleCards = new Set<Element>();
+  let lenses: DOMRect[] = [];
+  let lastLensFrame = -Infinity;
+  let starsMoving = false;
   let activeStars = compact.matches ? stars.slice(0, 72) : stars;
   const measure = () => ({ width: svg.clientWidth, height: svg.clientHeight });
   let bounds = measure();
@@ -52,6 +62,7 @@ if (field) {
     parallaxY = approach(parallaxY, targetY, seconds);
     let unsettled =
       travel !== targetTravel || parallaxX !== targetX || parallaxY !== targetY;
+    const lensSeconds = enabled() ? seconds : Infinity;
     for (const point of activeStars) {
       const projected = projectStar(
         point.star,
@@ -67,10 +78,50 @@ if (field) {
         : { x: 0, y: 0 };
       point.offsetX = approach(point.offsetX, offset.x, seconds);
       point.offsetY = approach(point.offsetY, offset.y, seconds);
+      const cx = x + point.offsetX;
+      const cy = y + point.offsetY;
+      let magnification = 0;
+      let refractionX = 0;
+      let refractionY = 0;
+      for (const lens of lenses) {
+        const edge = Math.min(
+          cx - lens.left,
+          lens.right - cx,
+          cy - lens.top,
+          lens.bottom - cy,
+        );
+        if (edge <= 0) continue;
+        const blend = Math.min(1, edge / 72);
+        magnification = blend * blend * (3 - 2 * blend);
+        refractionX =
+          magnification * clamp((cx - lens.left - lens.width / 2) * 0.06, 8);
+        refractionY =
+          magnification * clamp((cy - lens.top - lens.height / 2) * 0.06, 8);
+        break;
+      }
+      point.magnification = approach(
+        point.magnification,
+        magnification,
+        lensSeconds,
+        0.09,
+      );
+      point.refractionX = approach(
+        point.refractionX,
+        refractionX,
+        lensSeconds,
+        0.09,
+      );
+      point.refractionY = approach(
+        point.refractionY,
+        refractionY,
+        lensSeconds,
+        0.09,
+      );
+      const radius = point.star.radius * Math.min(projected.scale, 1.6);
       const values = {
-        cx: (x + point.offsetX).toFixed(2),
-        cy: (y + point.offsetY).toFixed(2),
-        r: (point.star.radius * Math.min(projected.scale, 1.6)).toFixed(2),
+        cx: (cx + point.refractionX).toFixed(2),
+        cy: (cy + point.refractionY).toFixed(2),
+        r: (radius * (1 + point.magnification * 1.6)).toFixed(2),
         opacity: projected.opacity.toFixed(3),
       };
       for (const [name, value] of Object.entries(values)) {
@@ -78,7 +129,12 @@ if (field) {
         point.attributes.set(name, value);
         point.node.setAttribute(name, value);
       }
-      unsettled ||= point.offsetX !== offset.x || point.offsetY !== offset.y;
+      unsettled ||=
+        point.offsetX !== offset.x ||
+        point.offsetY !== offset.y ||
+        point.magnification !== magnification ||
+        point.refractionX !== refractionX ||
+        point.refractionY !== refractionY;
     }
     return unsettled;
   }
@@ -89,12 +145,39 @@ if (field) {
 
   function update(time: number) {
     frame = 0;
-    if (!enabled()) return;
+    if (!enabled()) {
+      configure();
+      return;
+    }
+    const showLenses = visibleCards.size > 0 && !reducedTransparency.matches;
+    const refreshLenses = showLenses && time - lastLensFrame >= 1000 / 30;
+    if (showLenses && !refreshLenses && !starsMoving) {
+      schedule();
+      return;
+    }
     const seconds = lastTime
       ? Math.min((time - lastTime) / 1000, 0.05)
       : 1 / 60;
     lastTime = time;
-    if (paint(seconds)) schedule();
+    if (refreshLenses) {
+      // Read the drifting SVG and the cards in the same viewport coordinates.
+      const origin = svg.getBoundingClientRect();
+      lenses = Array.from(visibleCards, (card) => {
+        const rect = card.getBoundingClientRect();
+        return new DOMRect(
+          rect.left - origin.left,
+          rect.top - origin.top,
+          rect.width,
+          rect.height,
+        );
+      });
+      lastLensFrame = time;
+    } else if (!showLenses) {
+      lenses = [];
+      lastLensFrame = -Infinity;
+    }
+    starsMoving = paint(seconds);
+    if (starsMoving || showLenses) schedule();
     else lastTime = 0;
   }
 
@@ -229,6 +312,12 @@ if (field) {
       pointer = undefined;
       touch = undefined;
       targetTravel = travel;
+      if (lenses.length || starsMoving) {
+        lenses = [];
+        lastLensFrame = -Infinity;
+        paint(0);
+        starsMoving = false;
+      }
     } else schedule();
     scrollPosition = window.scrollY;
   }
@@ -241,5 +330,21 @@ if (field) {
     schedule();
     if (!enabled()) paint(1);
   });
+  reducedTransparency.addEventListener('change', schedule);
+  if (typeof IntersectionObserver !== 'undefined') {
+    const visibility = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visibleCards.add(target);
+        else visibleCards.delete(target);
+      }
+      lastLensFrame = -Infinity;
+      schedule();
+    });
+    document
+      .querySelectorAll('.project-card, .translation-card')
+      .forEach((card) => {
+        visibility.observe(card);
+      });
+  }
   configure();
 }

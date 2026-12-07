@@ -1,9 +1,11 @@
 ---
-import { projectActions } from '../data/en';
+import { pageCopy } from '../lib/translations';
 import type { ProjectLink } from '../lib/project-downloads';
 import Icon from './Icon.astro';
 import Tooltip from './Tooltip.astro';
 import GlassSurface from './GlassSurface.astro';
+
+const { projectActions } = pageCopy(Astro.params.path);
 
 interface Props {
   links: readonly ProjectLink[];

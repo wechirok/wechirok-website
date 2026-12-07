@@ -1,15 +1,11 @@
 ---
-import {
-  introduction,
-  navigation,
-  sections,
-  type SectionName,
-} from '../data/en';
+import { pageCopy } from '../lib/translations';
+import { destinations } from '../data/section-navigation';
 import Icon from './Icon.astro';
 import SectionContent from './SectionContent.astro';
 import Profiles from './Profiles.astro';
 
-const destinations = Object.keys(sections) as SectionName[];
+const { introduction, navigation, sections } = pageCopy(Astro.params.path);
 ---
 
 <div class="personal-space" data-personal-space>
@@ -44,7 +40,7 @@ const destinations = Object.keys(sections) as SectionName[];
       </p>
       <Profiles />
     </section>
-    {destinations.map((name) => (
+    {destinations.map(({ name }) => (
       <article
         id={`${name}-panel`}
         class="space-panel"

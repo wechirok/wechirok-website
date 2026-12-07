@@ -1,0 +1,80 @@
+---
+import clip from '../assets/projects/scp-sl-cover.mp4?url';
+import smallClip from '../assets/projects/scp-sl-cover-small.mp4?url';
+import posterUrl from '../assets/projects/scp-sl-poster.webp?url';
+---
+
+<img
+  class="server-poster"
+  src={posterUrl}
+  width="640"
+  height="278"
+  loading="lazy"
+  decoding="async"
+  alt=""
+/>
+<video
+  data-cover-video={clip}
+  data-small-clip={smallClip}
+  muted
+  playsinline
+  loop
+  preload="none"
+  disablepictureinpicture
+></video>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>(
+    'video[data-cover-video]',
+  );
+  if (video && 'IntersectionObserver' in window) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (
+      navigator as Navigator & {
+        connection?: EventTarget & { saveData?: boolean };
+      }
+    ).connection;
+    let visible = false;
+
+    function updatePlayback() {
+      if (!video) return;
+      if (
+        !visible ||
+        document.hidden ||
+        motion.matches ||
+        connection?.saveData
+      ) {
+        video.pause();
+        if (motion.matches || connection?.saveData)
+          video.removeAttribute('data-playing');
+        return;
+      }
+      if (!video.src) {
+        const compact = matchMedia(
+          '(max-width: 760px), (pointer: coarse)',
+        ).matches;
+        video.src = compact
+          ? video.dataset.smallClip!
+          : video.dataset.coverVideo!;
+      }
+      void video.play().catch(() => {
+        if (video.paused) video.removeAttribute('data-playing');
+      });
+    }
+
+    video.addEventListener('playing', () =>
+      video.setAttribute('data-playing', ''),
+    );
+    video.addEventListener('error', () =>
+      video.removeAttribute('data-playing'),
+    );
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      updatePlayback();
+    });
+    observer.observe(video);
+    motion.addEventListener('change', updatePlayback);
+    connection?.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+  }
+</script>

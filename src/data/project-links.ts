@@ -61,6 +61,9 @@ export const projectLinks: Record<
       downloads: { provider: 'curseforge', id: '1762461' },
     },
   ],
+  'Do U Know De Y': [],
   Shelley: [],
   'SMP & Creative': [],
+  'SCP: SL server': [],
+  'Bizarre Machinery': [],
 };

@@ -1,7 +1,9 @@
 ---
-import { profiles } from '../data/en';
+import { pageCopy } from '../lib/translations';
 import Icon from './Icon.astro';
 import GlassSurface from './GlassSurface.astro';
+
+const { profiles } = pageCopy(Astro.params.path);
 ---
 
 <div class="home-profiles" id="profiles">

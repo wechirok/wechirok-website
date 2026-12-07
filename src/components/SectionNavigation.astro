@@ -1,15 +1,13 @@
 ---
-import { navigation, sections } from '../data/en';
+import { pageCopy } from '../lib/translations';
+import { destinations } from '../data/section-navigation';
+import { localeSegment, routeLocale } from '../lib/locales';
 import { withBase } from '../lib/paths';
 import Icon from './Icon.astro';
 import Tooltip from './Tooltip.astro';
 import GlassSurface from './GlassSurface.astro';
 
-const destinations = [
-  { name: 'projects', icon: 'folder-code' },
-  { name: 'work', icon: 'briefcase-business' },
-  { name: 'about', icon: 'user-round' },
-] as const;
+const { navigation, sections } = pageCopy(Astro.params.path);
 ---
 
 <nav
@@ -45,7 +43,10 @@ const destinations = [
     {destinations.map(({ name, icon }) => (
       <a
         class="navigation-button"
-        href={withBase(`${name}/`)}
+        data-local-path={`${name}/`}
+        href={withBase(
+          `${localeSegment(routeLocale(Astro.params.path) ?? 'en')}/${name}/`,
+        )}
         target="_blank"
         rel="noopener"
         data-section={name}

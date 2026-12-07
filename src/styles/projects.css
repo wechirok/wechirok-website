@@ -1,0 +1,295 @@
+#projects-panel,
+[data-page='projects'] .document-page {
+  --card-radius: 18px;
+  --card-pad: clamp(18px, 2.5vw, 28px);
+  max-width: none;
+}
+
+.project-gallery,
+.translation-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.2vw, 24px);
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+:is(.project-card, .translation-card).glass-host {
+  --glass-blur: 4px;
+  min-width: 0;
+  border-radius: var(--card-radius);
+  overflow-wrap: anywhere;
+}
+
+.project-card {
+  display: grid;
+  grid-template: 'cover' auto 'heading' auto 'body' 1fr / minmax(0, 1fr);
+}
+
+/* Only the artwork clips. Download popovers and keyboard outlines extend
+   beyond the edge of a card. */
+:is(.project-card, .translation-card):focus-within {
+  z-index: 1;
+}
+
+.project-cover {
+  grid-area: cover;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2.3;
+  overflow: hidden;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  background-color: var(--surface);
+}
+
+.project-cover img {
+  display: block;
+  width: var(--mark-width, 27%);
+  max-height: 72%;
+  height: auto;
+  object-fit: contain;
+}
+
+.cover-scene .cover-screenshot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+
+.cover-scene .cover-logo {
+  position: absolute;
+  left: 4%;
+  bottom: 8%;
+  width: auto;
+  height: 40%;
+  max-width: 40%;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 3px #17131db3);
+}
+
+.cover-scene .cover-logo-centered {
+  inset: 0;
+  margin: auto;
+  height: 68%;
+  object-position: center;
+}
+
+.combat-states {
+  position: absolute;
+  inset: 8% 4% auto;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.combat-states span {
+  padding: 0.1em 0.55em;
+  border-radius: 0.3em;
+  background: #151619e6;
+  color: #fff;
+}
+
+/* Two editions of the same pack, on isometric and square paper. */
+.cover-cube {
+  background-color: #462d36;
+  background-image:
+    repeating-linear-gradient(30deg, #ffcfab12 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(-30deg, #ffcfab12 0 1px, transparent 1px 32px),
+    linear-gradient(115deg, #533c46, #362631);
+}
+
+.cover-square {
+  background-color: #173c3a;
+  background-image:
+    linear-gradient(#afffe110 1px, transparent 1px),
+    linear-gradient(90deg, #afffe110 1px, transparent 1px),
+    linear-gradient(115deg, #214a48, #102f32);
+  background-size:
+    32px 32px,
+    32px 32px,
+    auto;
+}
+
+.cover-flight {
+  --mark-width: 38%;
+  background-color: #d60022;
+}
+
+.cover-voice {
+  background:
+    repeating-radial-gradient(
+      ellipse at 74% 110%,
+      transparent 0 25px,
+      #d8ccff18 26px,
+      transparent 28px 48px
+    ),
+    linear-gradient(120deg, #51426d, #332d51);
+}
+
+.cover-voice img {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  max-height: none;
+  width: auto;
+}
+
+.cover-server {
+  --mark-width: 82%;
+  background: #514031 url('../assets/projects/smp-creative-background.webp')
+    center 58% / cover no-repeat;
+}
+
+.cover-server img {
+  transform: translateY(-12%);
+}
+
+.cover-plan {
+  background-color: #122d32;
+}
+
+.cover-plan .server-poster,
+.cover-plan video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+
+.cover-plan video {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.cover-plan video[data-playing] {
+  opacity: 1;
+}
+
+.cover-plan .server-wordmark {
+  position: absolute;
+  left: 4%;
+  bottom: 7%;
+  width: 48%;
+  filter: drop-shadow(0 1px 3px #101016);
+}
+
+.cover-machinery {
+  --mark-width: 80%;
+  background: #312c39 url('../assets/projects/bizarre-machinery-menu.webp')
+    center / cover no-repeat;
+}
+
+.project-heading {
+  grid-area: heading;
+  padding: var(--card-pad) var(--card-pad) 0;
+}
+
+.project-heading :is(h2, h3),
+.translation-heading h3 {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.6rem, 2.5vw, 2rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+.project-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.project-period {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid currentColor;
+}
+
+.project-body {
+  grid-area: body;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 14px var(--card-pad) var(--card-pad);
+}
+
+.project-body p,
+.translation-card p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.project-body .project-actions,
+.translation-card .project-actions {
+  margin-top: auto;
+}
+
+/* Keep four actions in pairs when three would fit and leave one by itself. */
+@container (min-width: 19rem) and (max-width: 29.5rem) {
+  .project-actions:has(> :nth-child(4):last-child) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+  }
+}
+
+.community-projects,
+.translation-contributions {
+  margin-top: clamp(42px, 6vw, 72px);
+}
+
+.translation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--card-pad);
+}
+
+.translation-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.translation-heading img {
+  flex: none;
+  object-fit: contain;
+}
+
+.translation-heading h3 {
+  font-size: clamp(1.4rem, 2.2vw, 1.65rem);
+}
+
+.translation-heading span {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 760px) {
+  .project-gallery,
+  .translation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.project-card, .translation-card):hover {
+    z-index: 1;
+  }
+}

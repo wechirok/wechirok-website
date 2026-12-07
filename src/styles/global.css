@@ -130,9 +130,7 @@ h3,
 h4,
 h5,
 h6,
-.text-row dt,
-.row-title > a,
-.project-name {
+.text-row dt {
   font-family: var(--heading-font);
 }
 
@@ -489,8 +487,7 @@ main:focus {
   margin-top: 17px;
 }
 
-.toolkit,
-.translation-contributions {
+.toolkit {
   margin-top: 36px;
 }
 
@@ -555,24 +552,14 @@ main:focus {
   border-top: 1px solid var(--line);
 }
 
-.text-row dt,
-.row-title > a,
-.project-name {
+.text-row dt {
   font-size: 22px;
   line-height: 1.4;
-}
-
-.project-name {
-  color: var(--accent);
-}
-
-.text-row dt {
   color: var(--accent);
   margin-bottom: 7px;
 }
 
-.text-row dd,
-.text-row p {
+.text-row dd {
   max-width: 740px;
   color: var(--muted);
 }
@@ -585,40 +572,10 @@ main:focus {
   color: var(--interactive);
 }
 
-.row-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px 24px;
-  margin-bottom: 7px;
-}
-
-.row-detail {
-  color: var(--quiet);
-  font-size: 15px;
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.project-meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  text-align: right;
-  gap: 2px 12px;
-  max-width: 100%;
-}
-
-.project-period {
-  white-space: nowrap;
-}
-
 .project-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
 }
 
 .project-action {
@@ -627,7 +584,7 @@ main:focus {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 9px;
   color: var(--interactive);
@@ -927,23 +884,6 @@ main:focus {
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-@media (max-width: 900px) {
-  .row-title {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-
-  .row-detail {
-    text-align: left;
-  }
-
-  .project-meta {
-    justify-content: flex-start;
-    text-align: left;
-  }
 }
 
 @media (max-width: 760px) {
