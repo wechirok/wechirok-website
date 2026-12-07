@@ -1,6 +1,8 @@
 ---
-import { toolkit } from '../data/en';
+import { pageCopy } from '../lib/translations';
 import Icon from './Icon.astro';
+
+const { toolkit } = pageCopy(Astro.params.path);
 
 const rightColumnStart = toolkit.items.findIndex(
   (item) => item.technologies[0].icon === 'blender',

@@ -1,17 +1,19 @@
 ---
-import {
-  sections,
-  workAreas,
-  projects,
-  projectActivity,
-  projectAttribution,
-  type SectionName,
-} from '../data/en';
+import { pageCopy } from '../lib/translations';
+import { type SectionName } from '../data/en';
 import Icon from './Icon.astro';
 import Toolkit from './Toolkit.astro';
+import ProjectGallery from './ProjectGallery.astro';
 import TranslationContributions from './TranslationContributions.astro';
-import ProjectActions from './ProjectActions.astro';
-import { projectLinks } from '../data/project-links';
+
+const {
+  communityGroup,
+  communityGroupDescription,
+  reniceGroup,
+  reniceGroupDescription,
+  sections,
+  workAreas,
+} = pageCopy(Astro.params.path);
 
 interface Props {
   name: SectionName;
@@ -19,6 +21,20 @@ interface Props {
 
 const { name } = Astro.props;
 const section = sections[name];
+const projectGroups = [
+  {
+    name: reniceGroup,
+    heading: 'renice-projects-heading',
+    key: 'reniceGroupDescription',
+    description: reniceGroupDescription,
+  },
+  {
+    name: communityGroup,
+    heading: 'community-projects-heading',
+    key: 'communityGroupDescription',
+    description: communityGroupDescription,
+  },
+] as const;
 ---
 
 <div class="section-content">
@@ -47,70 +63,20 @@ const section = sections[name];
   {name === 'work' && <Toolkit />}
 
   {name === 'projects' && (
-    <ul class="text-list project-list">
-      {projects.map((project, index) => (
-        <li class="text-row">
-          <div class="row-title">
-            <span class="project-name">{project.name}</span>
-            <span class="row-detail project-meta">
-              <span data-i18n={`projects.${index}.category`}>
-                {project.category}
-              </span>
-              <span class="project-period">
-                <time datetime={project.startYear}>{project.startYear}</time>
-                {' - '}
-                <span data-i18n="projectActivity.present">
-                  {projectActivity.present}
-                </span>
-              </span>
-            </span>
+    <>
+      <ProjectGallery />
+      {projectGroups.map((group) => (
+        <section class="community-projects" aria-labelledby={group.heading}>
+          <h2 class="section-lead" id={group.heading}>
+            {group.name}
+          </h2>
+          <div class="section-prose">
+            <p data-i18n={group.key}>{group.description}</p>
           </div>
-          <p>
-            {'upstream' in project && (
-              <>
-                <span data-i18n="projectAttribution.forkOf">
-                  {projectAttribution.forkOf}
-                </span>{' '}
-                <a href={project.upstream.url} target="_blank" rel="noopener">
-                  {project.upstream.name}
-                </a>
-                .{' '}
-              </>
-            )}
-            <span data-i18n={`projects.${index}.description`}>
-              {project.description}
-            </span>
-            {'featureUrl' in project && (
-              <>
-                {' '}
-                <a
-                  href={project.featureUrl}
-                  target="_blank"
-                  rel="noopener"
-                  data-i18n={`projects.${index}.featureLabel`}
-                >
-                  {project.featureLabel}
-                </a>
-                .
-              </>
-            )}
-          </p>
-          <ProjectActions
-            links={[
-              ...('website' in project && typeof project.website === 'string'
-                ? [{ platform: 'website' as const, url: project.website }]
-                : []),
-              ...('wiki' in project
-                ? [{ platform: 'wiki' as const, url: project.wiki }]
-                : []),
-              { platform: 'repository', url: project.url },
-              ...(projectLinks[project.name] ?? []),
-            ]}
-          />
-        </li>
+          <ProjectGallery group={group.name} />
+        </section>
       ))}
-    </ul>
+      <TranslationContributions />
+    </>
   )}
-
-  {name === 'projects' && <TranslationContributions />}
 </div>

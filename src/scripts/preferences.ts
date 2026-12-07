@@ -1,4 +1,11 @@
-import { getLocale, isLocale, setLocale } from '../lib/i18n';
+import { getLocale, setLocale } from '../lib/i18n';
+import {
+  isLocale,
+  localeSegment,
+  routeLocale,
+  type Locale,
+} from '../lib/locales';
+import { withBase } from '../lib/paths';
 
 function readPreference(key: string) {
   try {
@@ -42,8 +49,65 @@ function setTheme(theme: 'dark' | 'light') {
 
 const preferences = document.querySelector<HTMLElement>('[data-preferences]');
 if (preferences) {
-  const language = readPreference('wechirok.language');
-  setLocale(isLocale(language) ? language : 'en');
+  const languageKey = 'wechirok.language';
+  let languageChoice = readPreference(languageKey);
+  let addressChoice = document.documentElement.dataset.routeLocale;
+  const preferredLocale = () => {
+    if (isLocale(addressChoice)) return addressChoice;
+    if (isLocale(languageChoice)) return languageChoice;
+    const languages = navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language];
+    for (const tag of languages) {
+      const language = tag?.split('-', 1)[0]?.toLowerCase();
+      if (isLocale(language)) return language;
+    }
+    return 'en';
+  };
+  const syncAddress = (locale: Locale) => {
+    const prefix = withBase(localeSegment(locale) + '/');
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      'a[data-local-path]',
+    )) {
+      link.href = prefix + link.dataset.localPath;
+    }
+    const alternate = document.querySelector<HTMLLinkElement>(
+      `link[hreflang="${locale}"]`,
+    );
+    if (!alternate) return;
+    const pathname = new URL(alternate.href).pathname;
+    if (location.pathname !== pathname) {
+      history.replaceState(
+        history.state,
+        '',
+        pathname + location.search + location.hash,
+      );
+    }
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute('href', alternate.href);
+    document
+      .querySelector('meta[property="og:url"]')
+      ?.setAttribute('content', alternate.href);
+  };
+  const refreshLocale = () => {
+    const locale = preferredLocale();
+    if (locale !== getLocale()) setLocale(locale);
+    syncAddress(locale);
+  };
+  setLocale(preferredLocale());
+  syncAddress(getLocale());
+  window.addEventListener('popstate', () => {
+    addressChoice = routeLocale(location.pathname.slice(withBase().length));
+    refreshLocale();
+  });
+  window.addEventListener('languagechange', refreshLocale);
+  window.addEventListener('storage', (event) => {
+    if (event.key === languageKey || event.key === null) {
+      languageChoice = readPreference(languageKey);
+      refreshLocale();
+    }
+  });
   setTheme(readPreference('wechirok.theme') === 'light' ? 'light' : 'dark');
   preferences.hidden = false;
   preferences.closest('header')?.removeAttribute('hidden');
@@ -185,8 +249,11 @@ if (preferences) {
     if (!button) return;
     const locale = button.dataset.locale;
     if (isLocale(locale)) {
+      languageChoice = locale;
+      addressChoice = locale;
       setLocale(locale, { animate: true });
-      rememberPreference('wechirok.language', locale);
+      syncAddress(locale);
+      rememberPreference(languageKey, locale);
       closeLanguageMenu?.(true);
     }
     const theme = button.dataset.themeChoice;

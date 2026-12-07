@@ -1,4 +1,9 @@
 import * as en from './en';
+export { communityGroup, reniceGroup } from './en';
+export const reniceGroupDescription =
+  'Unter dem Namen ReniceMC pflege ich zwei Fabric-Modpacks für Minecraft. Beide verbessern die Leistung und die Grafik. Cubed bietet zusätzliche Spielfunktionen. In Squared bleiben nur die, die keinen spielerischen Vorteil bringen.';
+export const communityGroupDescription =
+  'Ich leite eine private Community im kleinen Kreis. Wir nehmen unser Vergnügen gerade ernst genug, um uns dafür ein ganzes Ökosystem zu bauen. Eigene Spielserver, Minecraft-Modpacks, Bots und alles, was dazugehört.';
 
 export const site = {
   ...en.site,
@@ -121,6 +126,13 @@ export const workAreas = en.workAreas.map((area) => ({
   ...workCopy[area.icon],
 }));
 
+export const combatComparison = {
+  on: 'An',
+  off: 'Aus',
+  description:
+    'Dieselbe Waffe mit aktiviertem Better Combat links und deaktiviertem Better Combat rechts.',
+};
+
 export const projectActivity = {
   present: 'heute',
 };
@@ -166,15 +178,30 @@ const projectCopy = {
     description:
       'Ein NeoForge-Mod, der dir die Fähigkeiten und biologischen Eigenschaften einer Katze verleiht. Dadurch verändert sich dein Minecraft-Erlebnis und du entdeckst das Spiel aus einer völlig anderen Perspektive. Mit Laborausrüstung stellst du die Injektion her, die deine Verwandlung auslöst. Ich betreue das Projekt gemeinsam mit meinem besten Freund, der ebenfalls Entwickler ist. Außerdem entwickle ich die Website des Mods und schreibe das Wiki dazu.',
   },
+  'Do U Know De Y': {
+    category: 'Mod',
+    description:
+      'Eine leistungsstarke experimentelle Mod, die den Server bei schnellen Flügen entlasten soll. Sie läuft derzeit sehr instabil. Ab einer einstellbaren Höhe lädt oder erzeugt der Server für Spieler, Sable-Schiffe und andere Entitäten keine Gelände-Chunks mehr. Die Maschinen an Bord laufen weiter, und im Sinkflug wird das Gelände wieder geladen.',
+  },
   Shelley: {
     category: 'Discord-Bot',
     description:
-      'Buchstäblich die Seele des Discord-Servers einer der privaten Communitys, die ich betreue. Shelley vergibt Punkte für Aktivität in Text- und Sprachkanälen; bei uns hat die Erfassung der Sprachaktivität effizienter und zuverlässiger funktioniert als bei größeren Bots. Dazu kommen Ranglisten und eine eigene Verbindung zwischen Minecraft-Chat und Discord. Vieles andere läuft ebenfalls automatisch, aber die vollständige Liste wäre für diese Seite viel zu lang.',
+      'Buchstäblich die Seele unseres Discord-Servers. Shelley vergibt Punkte für Aktivität in Text- und Sprachkanälen. Bei uns hat die Erfassung der Sprachaktivität effizienter und zuverlässiger funktioniert als bei größeren Bots. Dazu kommen Ranglisten und eine eigene Verbindung zwischen Minecraft-Chat und Discord. Vieles andere läuft ebenfalls automatisch, aber die vollständige Liste wäre für diese Seite viel zu lang. Ich hoste Shelley selbst und kümmere mich um den gesamten Betrieb, von Updates bis zur Fehlerbehebung.',
   },
   'SMP & Creative': {
     category: 'PaperMC-Plugins, Ressourcen',
     description:
-      'Eigene Plugins und ein Ressourcenpaket für ein privates Minecraft-Servernetzwerk. Das gesamte Netzwerk betreibe ich selbst auf Hardware bei mir zu Hause und kümmere mich um Einrichtung, Wartung und Backups. Ich habe den Chat zwischen den Servern eingerichtet und über Shelley mit Discord verbunden, damit man sich im Spiel und auf Discord miteinander unterhalten kann. Für Spielereinstellungen und kosmetische Daten habe ich eine gemeinsame PostgreSQL-Datenhaltung entworfen, in der Transaktionen zusammengehörige Änderungen konsistent halten. Die Plugins werden außerdem an Serverupdates angepasst.',
+      'Bei uns wird es keinen Weltreset geben. Während ich das schreibe, ist unsere Welt schon fast vier Jahre alt. Ich will die Server bis zum Schluss weiterbetreiben. Die SMP- und Creative-Server laufen bei mir zu Hause auf eigener Hardware. Ich kümmere mich um Wartung und Backups, habe den serverübergreifenden Chat eingerichtet und eine gemeinsame PostgreSQL-Datenbank für Spielereinstellungen und kosmetische Gegenstände entworfen.',
+  },
+  'SCP: SL server': {
+    category: 'Server-Plugins',
+    description:
+      'Das ist das einzige öffentliche Projekt unserer Gruppe. Hier können alle mitspielen (außer natürlich, ihr wurdet gebannt). Wir entwickeln Server-Plugins, mit denen die Spieler selbst entscheiden, wie eine Runde abläuft. Sie können bei den gewohnten Spielregeln bleiben oder für einen unserer Spielmodi stimmen und zum Beispiel im ganzen Komplex Verstecken spielen oder eine Runde mit Perks starten. Unsere Plugins bringen Spielmechaniken, Gegenstände und Objekte ins Spiel, die es auf anderen Servern nicht gibt. Wir entwickeln sie selbst. Selbst langjährige Spieler haben uns erzählt, dass sie solche Runden sonst nirgends erlebt haben.',
+  },
+  'Bizarre Machinery': {
+    category: 'Modpack',
+    description:
+      'Ein Minecraft-Modpack rund um Create, seine Erweiterungen und Magie. Ich betreibe den Server und suche mit dem Team Mods aus, die zum Thema und zur Atmosphäre des Packs passen. Dann teste ich, welche Versionen zusammen stabil laufen. Ein Freund von mir schreibt die KubeJS-Skripte. Wir entwickeln das Pack gemeinsam weiter und spielen es auch selbst gern.',
   },
 } satisfies Record<
   (typeof en.projects)[number]['name'],
@@ -186,6 +213,7 @@ export const projects = en.projects.map((project) => ({
 }));
 
 const profileDescriptions = {
+  'Ko-fi': 'Meine Arbeit unterstützen.',
   GitHub: 'Code, Projekte und Issues.',
   Crowdin: 'Beiträge zu Lokalisierungen und Übersetzungen.',
   Weblate:

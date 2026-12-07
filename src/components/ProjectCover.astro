@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import ServerCoverVideo from './ServerCoverVideo.astro';
+import { pageCopy } from '../lib/translations';
+import nekogenix from '../assets/projects/nekogenix.webp';
+import nekogenixLogo from '../assets/projects/nekogenix-logo.webp';
+import shot from '../assets/projects/renice-shot.webp';
+import shotLogo from '../assets/projects/renice-shot-logo.webp';
+import combat from '../assets/projects/better-selective-combat.webp';
+import cubed from '../assets/projects/renice-cubed.webp';
+import squared from '../assets/projects/renice-squared.webp';
+import doUKnowDeY from '../assets/projects/do-u-know-de-y.webp';
+import shelley from '../assets/projects/shelley.webp';
+import creative from '../assets/projects/smp-creative.webp';
+import facility from '../assets/projects/scp-sl.webp';
+import machinery from '../assets/projects/bizarre-machinery.webp';
+
+const { combatComparison, projects } = pageCopy(Astro.params.path);
+
+interface Props {
+  name: (typeof projects)[number]['name'];
+}
+
+// The combat cover pairs the project's gallery screenshot with its own wordmark.
+const covers = {
+  Nekogenix: { image: nekogenix, frame: 'scene', logo: nekogenixLogo },
+  'Renice Shot': { image: shot, frame: 'scene', logo: shotLogo },
+  'Better Selective Combat': { image: combat, frame: 'scene' },
+  'Renice Cubed': { image: cubed, frame: 'cube' },
+  'Renice Squared': { image: squared, frame: 'square' },
+  'Do U Know De Y': { image: doUKnowDeY, frame: 'flight' },
+  Shelley: { image: shelley, frame: 'voice' },
+  'SMP & Creative': { image: creative, frame: 'server' },
+  'SCP: SL server': { image: facility, frame: 'plan' },
+  'Bizarre Machinery': { image: machinery, frame: 'machinery' },
+} satisfies Record<
+  Props['name'],
+  { image: ImageMetadata; frame: string; logo?: ImageMetadata }
+>;
+
+const { name } = Astro.props;
+const isCombatComparison = name === 'Better Selective Combat';
+const cover = covers[name];
+const { image, frame } = cover;
+const logo = 'logo' in cover ? cover.logo : undefined;
+const firstOnPage =
+  Astro.params.path?.split('/').at(-1) === 'projects' &&
+  name === projects[0].name;
+---
+
+<div
+  class={`project-cover cover-${frame}`}
+  aria-hidden={isCombatComparison ? undefined : 'true'}
+  role={isCombatComparison ? 'img' : undefined}
+  aria-label={isCombatComparison ? combatComparison.description : undefined}
+  data-i18n-aria-label={
+    isCombatComparison ? 'combatComparison.description' : undefined
+  }
+>
+  {frame === 'plan' && <ServerCoverVideo />}
+  {frame === 'scene' ? (
+    <Image
+      class="cover-screenshot"
+      src={image}
+      alt=""
+      widths={[400, 720, image.width]}
+      sizes="(min-width: 1100px) 520px, (min-width: 760px) 50vw, calc(100vw - 36px)"
+      loading={firstOnPage ? 'eager' : 'lazy'}
+      fetchpriority={firstOnPage ? 'high' : undefined}
+      decoding="async"
+    />
+  ) : (
+    <img
+      class:list={{ 'server-wordmark': frame === 'plan' }}
+      src={image.src}
+      width={image.width}
+      height={image.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  )}
+  {isCombatComparison && (
+    <div class="combat-states" aria-hidden="true">
+      <span data-i18n="combatComparison.on">{combatComparison.on}</span>
+      <span data-i18n="combatComparison.off">{combatComparison.off}</span>
+    </div>
+  )}
+  {logo && (
+    <img
+      class:list={[
+        'cover-logo',
+        { 'cover-logo-centered': name === 'Renice Shot' },
+      ]}
+      src={logo.src}
+      width={logo.width}
+      height={logo.height}
+      alt=""
+      loading={firstOnPage ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  )}
+</div>

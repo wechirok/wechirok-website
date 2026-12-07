@@ -1,5 +1,6 @@
 ---
-import { site } from '../data/en';
+import { locales, localeSegment, routeLocale } from '../lib/locales';
+import { pageCopy } from '../lib/translations';
 import Preferences from '../components/Preferences.astro';
 import Starfield from '../components/Starfield.astro';
 import { withBase } from '../lib/paths';
@@ -13,18 +14,29 @@ interface Props {
   page?: string;
 }
 
+const { site } = pageCopy(Astro.params.path);
+const routeLanguage = routeLocale(Astro.params.path);
 const {
   title = site.title,
   description = site.description,
   page,
 } = Astro.props;
-const canonical = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).href
-  : undefined;
+const suffix = page ? `${page}/` : '';
+const address = (path: string) =>
+  Astro.site ? new URL(withBase(path), Astro.site).href : withBase(path);
+const canonical =
+  page !== 'notFound'
+    ? address(`${localeSegment(routeLanguage ?? 'en')}/${suffix}`)
+    : undefined;
 ---
 
 <!doctype html>
-<html lang={site.language} data-theme="dark" data-page={page}>
+<html
+  lang={site.language}
+  data-theme="dark"
+  data-page={page}
+  data-route-locale={routeLanguage}
+>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -63,6 +75,17 @@ const canonical = Astro.site
     <meta property="og:site_name" content={site.name} />
     {canonical && <meta property="og:url" content={canonical} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {canonical &&
+      locales.map((locale) => (
+        <link
+          rel="alternate"
+          hreflang={locale}
+          href={address(`${localeSegment(locale)}/${suffix}`)}
+        />
+      ))}
+    {canonical && (
+      <link rel="alternate" hreflang="x-default" href={address(suffix)} />
+    )}
     <title>{title}</title>
   </head>
   <body>

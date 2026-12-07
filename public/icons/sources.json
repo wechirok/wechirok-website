@@ -6,6 +6,7 @@
       "source": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.34.0.tgz",
       "license": "licenses/simple-icons.txt",
       "icons": [
+        "kofi",
         "github",
         "discord",
         "steam",
@@ -74,6 +75,28 @@
     }
   ],
   "brands": [
+    {
+      "title": "Ko-fi",
+      "slug": "kofi",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.34.0/icons/kofi.svg",
+      "guidelines": "https://more.ko-fi.com/brand-assets"
+    },
+    {
+      "title": "Prism Launcher",
+      "slug": "prism-launcher",
+      "source": "https://github.com/PrismLauncher/PrismLauncher/blob/develop/program_info/org.prismlauncher.PrismLauncher_256.png",
+      "credit": "Prism Launcher contributors. Resized and converted to WebP.",
+      "license": {
+        "type": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "title": "Fabulously Optimized",
+      "slug": "fabulously-optimized",
+      "source": "https://github.com/Fabulously-Optimized/fabulously-optimized/blob/main/MultiMC/Fabulously%20Optimized%20x.y.z/pack.png",
+      "license": "licenses/fabulously-optimized.txt"
+    },
     {
       "title": "Crowdin",
       "slug": "crowdin",

@@ -1,0 +1,90 @@
+---
+import { pageCopy } from '../lib/translations';
+import { projectLinks } from '../data/project-links';
+import ProjectActions from './ProjectActions.astro';
+import ProjectCover from './ProjectCover.astro';
+import GlassSurface from './GlassSurface.astro';
+import '../styles/projects.css';
+
+const { projects, projectActivity, projectAttribution } = pageCopy(
+  Astro.params.path,
+);
+
+interface Props {
+  group?: Extract<(typeof projects)[number], { group: string }>['group'];
+}
+
+const { group } = Astro.props;
+const entries = [...projects.entries()].filter(
+  ([, project]) => ('group' in project ? project.group : undefined) === group,
+);
+const Heading = group ? 'h3' : 'h2';
+---
+
+<ul class="project-gallery" role="list">
+  {entries.map(([index, project]) => (
+    <li class="project-card glass-host">
+      <GlassSurface />
+      <ProjectCover name={project.name} />
+      <div class="project-heading">
+        <Heading>{project.name}</Heading>
+        <div class="project-meta">
+          <span data-i18n={`projects.${index}.category`}>
+            {project.category}
+          </span>
+          <span class="project-period">
+            <time datetime={project.startYear}>{project.startYear}</time>
+            {' - '}
+            <span data-i18n="projectActivity.present">
+              {projectActivity.present}
+            </span>
+          </span>
+        </div>
+      </div>
+      <div class="project-body">
+        <p>
+          {'upstream' in project && (
+            <>
+              <span data-i18n="projectAttribution.forkOf">
+                {projectAttribution.forkOf}
+              </span>{' '}
+              <a href={project.upstream.url} target="_blank" rel="noopener">
+                {project.upstream.name}
+              </a>
+              .{' '}
+            </>
+          )}
+          <span data-i18n={`projects.${index}.description`}>
+            {project.description}
+          </span>
+          {'featureUrl' in project && (
+            <>
+              {' '}
+              <a
+                href={project.featureUrl}
+                target="_blank"
+                rel="noopener"
+                data-i18n={`projects.${index}.featureLabel`}
+              >
+                {project.featureLabel}
+              </a>
+              .
+            </>
+          )}
+        </p>
+        <ProjectActions
+          links={[
+            ...('website' in project && typeof project.website === 'string'
+              ? [{ platform: 'website' as const, url: project.website }]
+              : []),
+            ...('wiki' in project
+              ? [{ platform: 'wiki' as const, url: project.wiki }]
+              : []),
+            { platform: 'repository', url: project.url },
+            ...(projectLinks[project.name] ?? []),
+          ]}
+        />
+      </div>
+    </li>
+  ))}
+</ul>

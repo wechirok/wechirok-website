@@ -55,7 +55,7 @@ export const translationContributions = {
       category: 'Launcher',
       description:
         'An open-source Minecraft launcher for managing instances, accounts and mods.',
-      url: 'https://hosted.weblate.org/projects/prismlauncher/launcher/',
+      url: 'https://hosted.weblate.org/translate/prismlauncher/launcher/uk/?q=changed_by%3Awechirok',
     },
     {
       name: 'Fabulously Optimized',
@@ -63,7 +63,7 @@ export const translationContributions = {
       category: 'Modpack',
       description:
         'A Minecraft modpack focused on performance and graphics improvements, aka an OptiFine alternative.',
-      url: 'https://crowdin.com/project/fabulously-optimized',
+      url: 'https://crowdin.com/project/fabulously-optimized/activity-stream?lang=52',
     },
   ],
 } as const;
@@ -170,6 +170,13 @@ export const workAreas = [
   },
 ] as const;
 
+export const combatComparison = {
+  on: 'On',
+  off: 'Off',
+  description:
+    'The same weapon with Better Combat enabled on the left and disabled on the right.',
+};
+
 export const projectActivity = {
   present: 'present',
 };
@@ -187,6 +194,14 @@ export const projectActions = {
   loading: 'Loading download count',
   unavailable: 'Unavailable',
 };
+
+export const reniceGroup = 'ReniceMC';
+export const reniceGroupDescription =
+  'I maintain two Fabric modpacks under the ReniceMC name. Both improve Minecraft’s performance and graphics. Cubed adds gameplay extras, while Squared keeps only the ones that offer no gameplay advantage.';
+
+export const communityGroup = 'METHADRENALINE Group';
+export const communityGroupDescription =
+  'A private community I run for a small circle of people who take their entertainment just seriously enough to build an entire ecosystem around it. Game servers, Minecraft modpacks, bots, the works.';
 
 export const projects = [
   {
@@ -223,6 +238,7 @@ export const projects = [
   },
   {
     name: 'Renice Cubed',
+    group: reniceGroup,
     startYear: '2024',
     category: 'Modpack',
     description:
@@ -232,6 +248,7 @@ export const projects = [
   },
   {
     name: 'Renice Squared',
+    group: reniceGroup,
     startYear: '2026',
     category: 'Modpack',
     description:
@@ -239,25 +256,59 @@ export const projects = [
     url: 'https://github.com/ReniceMC/renice-squared',
   },
   {
+    name: 'Do U Know De Y',
+    startYear: '2026',
+    category: 'Mod',
+    description:
+      'A powerful experimental mod for fast flight that aims to reduce server load. It’s highly unstable. Above a configurable altitude, players, Sable ships, and other entities stop triggering terrain loading and generation along their route. Machinery on board keeps running, and terrain loads again on descent.',
+    url: 'https://github.com/wechirok/do-u-know-de-y',
+  },
+  {
     name: 'Shelley',
+    group: communityGroup,
     startYear: '2025',
     category: 'Discord Bot',
     description:
-      'Quite literally the soul of the Discord server for one of the private communities I run. Shelley awards points for text and voice activity; in our community, its voice activity tracking has worked more efficiently and reliably than larger bots. There are also leaderboards and a dedicated bridge between Minecraft chat and Discord. It automates plenty of other things too, but the full list would be far too long to put here.',
+      'Quite literally the soul of our Discord server. Shelley awards points for text and voice activity. In our community, her voice activity tracking has worked more efficiently and reliably than larger bots. There are also leaderboards and a dedicated bridge between Minecraft chat and Discord. It automates plenty of other things too, but the full list would be far too long to put here. I host Shelley myself and handle all updates, maintenance and troubleshooting.',
     url: 'https://github.com/METHADRENALINE/Shelley',
   },
   {
     name: 'SMP & Creative',
+    group: communityGroup,
     startYear: '2023',
     category: 'PaperMC plugins, resources',
     description:
-      'Custom plugins and a resource pack for a private Minecraft server network. I run the whole network myself, on hardware at home, and take care of its setup, maintenance and backups. I set up chat between the servers and connected it to Discord through Shelley, so people can talk whether they’re in-game or on Discord. I designed shared PostgreSQL storage for player preferences and cosmetic data, using transactions to keep related changes consistent. The plugins are also kept compatible with server updates.',
+      'We won’t wipe the world. It’s nearly four years old as I write this, and I plan to keep the servers running to the very end. I host the SMP and Creative servers on my own hardware and handle maintenance and backups. I built the cross-server chat and designed a shared PostgreSQL database that keeps player settings and cosmetics consistent across servers.',
     url: 'https://github.com/METHADRENALINE/SMP-Creative',
+  },
+  {
+    name: 'SCP: SL server',
+    group: communityGroup,
+    startYear: '2026',
+    category: 'Server plugins',
+    description:
+      'This is our group’s only public project. Anyone can join a round (unless you’ve been banned, of course). We build server plugins that let players decide how a round plays out. They can stick with the game’s usual rules or vote for one of our custom modes, like facility-wide hide-and-seek or a round with perks. Our plugins add mechanics, items, and objects you won’t find on other servers. We build them ourselves. Even longtime players have told us they’ve never played rounds quite like ours.',
+    url: 'https://github.com/METHADRENALINE/SCP-SL',
+  },
+  {
+    name: 'Bizarre Machinery',
+    group: communityGroup,
+    startYear: '2026',
+    category: 'Modpack',
+    description:
+      'A Minecraft modpack built around Create, its add-ons, and magic. I run the server and help the team pick mods that feel at home in the pack. I test which versions run reliably together. A friend of mine writes the KubeJS scripts. We all work on the pack together and love playing it.',
+    url: 'https://github.com/METHADRENALINE/bizarre-machinery',
   },
 ] as const;
 
 // Public profile URLs from https://github.com/wechirok/Wechirok/blob/main/README.md.
 export const profiles = [
+  {
+    name: 'Ko-fi',
+    icon: 'kofi',
+    description: 'Support my work.',
+    url: 'https://ko-fi.com/wechirok',
+  },
   {
     name: 'GitHub',
     icon: 'github',

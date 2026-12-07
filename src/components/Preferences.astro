@@ -1,9 +1,11 @@
 ---
-import { preferences } from '../data/en';
+import { pageCopy } from '../lib/translations';
 import Icon from './Icon.astro';
 import SectionNavigation from './SectionNavigation.astro';
 import Tooltip from './Tooltip.astro';
 import GlassSurface from './GlassSurface.astro';
+
+const { preferences, site } = pageCopy(Astro.params.path);
 
 interface Props {
   showNavigation?: boolean;
@@ -84,7 +86,7 @@ const languages = [
             role="menuitemradio"
             data-locale={language.locale}
             lang={language.locale}
-            aria-checked={language.locale === 'en' ? 'true' : 'false'}
+            aria-checked={language.locale === site.language ? 'true' : 'false'}
             tabindex="-1"
           >
             <span>{language.name}</span>

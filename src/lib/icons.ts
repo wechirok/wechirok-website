@@ -1,3 +1,4 @@
+import Kofi from '../assets/icons/brands/kofi.svg';
 import GitHub from '../assets/icons/brands/github.svg';
 import Discord from '../assets/icons/brands/discord.svg';
 import Steam from '../assets/icons/brands/steam.svg';
@@ -49,6 +50,7 @@ import X from '../assets/icons/interface/x.svg';
 
 // Build-time SVG components. No icon library is shipped as browser JavaScript.
 export const icons = {
+  kofi: Kofi,
   github: GitHub,
   discord: Discord,
   steam: Steam,
