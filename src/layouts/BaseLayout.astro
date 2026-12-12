@@ -2,11 +2,10 @@
 import { locales, localeSegment, routeLocale } from '../lib/locales';
 import { pageCopy } from '../lib/translations';
 import Preferences from '../components/Preferences.astro';
-import Starfield from '../components/Starfield.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/landscape.css';
 import { withBase } from '../lib/paths';
 import '../styles/global.css';
-import '../styles/glass.css';
-import '../styles/starfield.css';
 
 interface Props {
   title?: string;
@@ -44,7 +43,7 @@ const canonical =
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#50505c" />
+    <meta name="theme-color" content="#121011" />
     <meta name="color-scheme" content="dark" />
     <link
       rel="icon"
@@ -60,7 +59,7 @@ const canonical =
           localStorage.getItem('wechirok.theme') === 'light' ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').content =
-          theme === 'light' ? '#eeeef3' : '#50505c';
+          theme === 'light' ? '#faf8f6' : '#121011';
         document.querySelector('meta[name="color-scheme"]').content = theme;
         const favicon = document.querySelector('[data-theme-favicon]');
         favicon.href =
@@ -89,16 +88,43 @@ const canonical =
     <title>{title}</title>
   </head>
   <body>
-    <Starfield />
+    <div class="landscape" aria-hidden="true">
+      <canvas></canvas>
+      <svg width="100%" height="100%">
+        <rect width="100%" height="100%" fill="url(#honeycomb)" />
+      </svg>
+    </div>
+    <div class="section-backdrop" aria-hidden="true">
+      <svg class="honeycomb-top">
+        <pattern
+          id="honeycomb"
+          width="36"
+          height="62.4"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M0 10.4 9 15.6 27 5.2 36 10.4 M9 15.6V36.4 M0 41.6 9 36.4 27 46.8 36 41.6 M27 0V5.2 M27 46.8V62.4"
+            fill="none"
+            stroke="currentColor"
+          />
+        </pattern>
+        <rect width="100%" height="100%" fill="url(#honeycomb)" />
+      </svg>
+      <svg class="honeycomb-side">
+        <rect width="100%" height="100%" fill="url(#honeycomb)" />
+      </svg>
+    </div>
     <a class="skip-link" href="#main" data-i18n="site.skipLink">
       {site.skipLink}
     </a>
-    <Preferences showNavigation={!page} />
+    <Preferences showNavigation={page !== 'notFound'} />
     <main id="main" class="page-shell" tabindex="-1">
       <slot />
     </main>
+    {page !== 'notFound' && <Footer />}
     <script>
       import '../scripts/preferences';
+      import '../scripts/landscape';
     </script>
   </body>
 </html>

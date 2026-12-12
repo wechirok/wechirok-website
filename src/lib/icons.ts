@@ -30,6 +30,7 @@ import UserRound from '../assets/icons/interface/user-round.svg';
 import BriefcaseBusiness from '../assets/icons/interface/briefcase-business.svg';
 import FolderCode from '../assets/icons/interface/folder-code.svg';
 import Link from '../assets/icons/interface/link.svg';
+import Mail from '../assets/icons/interface/mail.svg';
 import BookOpen from '../assets/icons/interface/book-open.svg';
 import Trash from '../assets/icons/interface/trash-2.svg';
 import Server from '../assets/icons/interface/server.svg';
@@ -82,6 +83,7 @@ export const icons = {
   'briefcase-business': BriefcaseBusiness,
   'folder-code': FolderCode,
   link: Link,
+  mail: Mail,
   'book-open': BookOpen,
   'trash-2': Trash,
   server: Server,

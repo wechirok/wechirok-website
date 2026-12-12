@@ -3,7 +3,6 @@ import { pageCopy } from '../lib/translations';
 import { projectLinks } from '../data/project-links';
 import ProjectActions from './ProjectActions.astro';
 import ProjectCover from './ProjectCover.astro';
-import GlassSurface from './GlassSurface.astro';
 import '../styles/projects.css';
 
 const { projects, projectActivity, projectAttribution } = pageCopy(
@@ -23,8 +22,7 @@ const Heading = group ? 'h3' : 'h2';
 
 <ul class="project-gallery" role="list">
   {entries.map(([index, project]) => (
-    <li class="project-card glass-host">
-      <GlassSurface />
+    <li class="project-card">
       <ProjectCover name={project.name} />
       <div class="project-heading">
         <Heading>{project.name}</Heading>

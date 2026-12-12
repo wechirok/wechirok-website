@@ -1,44 +1,70 @@
 ---
 import { pageCopy } from '../lib/translations';
 import { destinations } from '../data/section-navigation';
+import type { SectionName } from '../data/en';
+import { withBase } from '../lib/paths';
+import { localeSegment, routeLocale } from '../lib/locales';
 import Icon from './Icon.astro';
 import SectionContent from './SectionContent.astro';
 import Profiles from './Profiles.astro';
 
+interface Props {
+  initial?: SectionName;
+}
+
+const { initial } = Astro.props;
 const { introduction, navigation, sections } = pageCopy(Astro.params.path);
+const home = withBase(
+  localeSegment(routeLocale(Astro.params.path) ?? 'en') + '/',
+);
+const surnameStart = introduction.heading.lastIndexOf(' ') + 1;
 ---
 
 <div class="personal-space" data-personal-space>
-  <button
-    class="home-button with-icon"
-    type="button"
-    data-home
-    aria-label={navigation.home}
-    data-i18n-aria-label="navigation.home"
-    hidden
-  >
-    <Icon name="arrow-left" />
-    <span class="home-label">
-      <Icon name="house" />
-      <span data-i18n="navigation.home">{navigation.home}</span>
-    </span>
-  </button>
   <div class="space-stage" data-space-stage>
+    <a
+      class="home-button with-icon"
+      href={home}
+      data-local-path=""
+      data-section="home"
+      data-home
+      aria-label={navigation.home}
+      data-i18n-aria-label="navigation.home"
+      hidden={!initial}
+    >
+      <Icon name="arrow-left" />
+      <span class="home-label">
+        <Icon name="house" />
+        <span data-i18n="navigation.home">{navigation.home}</span>
+      </span>
+    </a>
     <section
       class="space-panel welcome"
       data-panel="home"
+      hidden={!!initial}
       aria-labelledby="home-heading"
     >
       <p class="greeting" data-i18n="introduction.greeting">
         {introduction.greeting}
       </p>
       <h1 id="home-heading" tabindex="-1" data-i18n="introduction.heading">
-        {introduction.heading}
+        {introduction.heading.slice(0, surnameStart)}
+        <span>{introduction.heading.slice(surnameStart)}</span>
       </h1>
       <p class="welcome-description" data-i18n="introduction.description">
         {introduction.description}
       </p>
       <Profiles />
+      <a
+        class="explore"
+        data-section="projects"
+        data-local-path="projects/"
+        href={home + 'projects/'}
+        aria-label={sections.projects.title}
+        data-i18n-aria-label="sections.projects.title"
+      >
+        <Icon name="chevron-down" />
+      </a>
     </section>
     {destinations.map(({ name }) => (
       <article
@@ -46,7 +72,7 @@ const { introduction, navigation, sections } = pageCopy(Astro.params.path);
         class="space-panel"
         data-panel={name}
         aria-labelledby={`${name}-heading`}
-        hidden
+        hidden={name !== initial}
       >
         <h1
           id={`${name}-heading`}

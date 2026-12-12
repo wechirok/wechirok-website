@@ -1,0 +1,142 @@
+.landscape {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, max(100svh, 480px));
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+  /* The muted contour pattern also works without WebGL. */
+  background:
+    repeating-radial-gradient(
+      ellipse 140% 90% at 70% 120%,
+      transparent 0 34px,
+      var(--grid) 36px,
+      transparent 38px 60px
+    ),
+    radial-gradient(
+      ellipse 85% 55% at 65% 100%,
+      color-mix(in srgb, var(--ink) 32%, transparent),
+      transparent
+    ),
+    var(--background);
+  /* Keep the moving edges and the scrollbar gutter soft throughout both transitions. */
+  mask-image:
+    linear-gradient(to right, transparent, #000 6% 94%, transparent),
+    linear-gradient(to top, transparent, #000 27%);
+  mask-composite: intersect;
+  transition:
+    opacity 480ms ease,
+    transform 700ms var(--ease);
+  transform-origin: top right;
+}
+
+.landscape svg {
+  position: absolute;
+  inset: 0;
+  color: var(--grid);
+  mask-image: radial-gradient(
+    ellipse 70% 60% at 80% 30%,
+    #000,
+    transparent 70%
+  );
+}
+
+.landscape canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 850ms ease;
+}
+
+.landscape canvas.live {
+  opacity: 1;
+}
+
+/* Move the home canvas off screen to pause its rendering loop. */
+:root[data-page] .landscape {
+  opacity: 0;
+  transform: translateY(-60%) scale(0.78, 0.57);
+  transition-duration: 500ms, 1.15s;
+}
+
+/* Fade each light once, including when both go out on the way home. */
+.section-backdrop {
+  /* Clip on short pages without rescaling the pattern during a fade. */
+  --grid-height: 840px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, var(--grid-height));
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.section-backdrop svg {
+  position: absolute;
+  color: color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--horizon);
+  transition: opacity 650ms ease-in-out;
+}
+
+:root:not([data-page]) .section-backdrop svg {
+  opacity: 0;
+}
+
+.honeycomb-top {
+  top: 0;
+  right: 0;
+  width: 60%;
+  height: calc(var(--grid-height) * 0.6);
+  mask-image:
+    radial-gradient(ellipse 78% 85% at 78% 10%, #000, transparent),
+    linear-gradient(to left, transparent, #000 12%);
+  mask-composite: intersect;
+}
+
+.honeycomb-side {
+  top: calc(var(--grid-height) * 0.3);
+  left: 0;
+  width: 44%;
+  height: calc(var(--grid-height) * 0.7);
+  mask-image: radial-gradient(ellipse 92% 50% at 0% 50%, #000, transparent);
+  opacity: 0.14;
+}
+
+:root[data-page='work'] {
+  .honeycomb-top {
+    opacity: 0.76;
+  }
+  .honeycomb-side {
+    opacity: 0.46;
+  }
+}
+
+@media (min-width: 980px) {
+  /* About has its copy on the right, with open space below the title. */
+  :root[data-page='about'] {
+    .honeycomb-top {
+      opacity: 0.22;
+    }
+    .honeycomb-side {
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .honeycomb-top {
+    width: 85%;
+    height: 330px;
+  }
+  .honeycomb-side {
+    display: none;
+  }
+}
+
+@media (forced-colors: active), print {
+  .landscape,
+  .section-backdrop {
+    display: none;
+  }
+}

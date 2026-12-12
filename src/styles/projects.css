@@ -1,5 +1,4 @@
-#projects-panel,
-[data-page='projects'] .document-page {
+#projects-panel {
   --card-radius: 18px;
   --card-pad: clamp(18px, 2.5vw, 28px);
   max-width: none;
@@ -10,16 +9,55 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(16px, 2.2vw, 24px);
-  margin-top: 24px;
+  margin-top: clamp(26px, 3vw, 42px);
   padding: 0;
   list-style: none;
 }
 
-:is(.project-card, .translation-card).glass-host {
-  --glass-blur: 4px;
+.project-card,
+.translation-card {
   min-width: 0;
+  position: relative;
   border-radius: var(--card-radius);
   overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: border-color var(--control-fade);
+}
+.project-cover > img {
+  transition: opacity 320ms ease-out;
+}
+.project-cover > .cover-logo {
+  transform: var(--motion-plane) translateY(var(--logo-y, 0%))
+    scale(var(--logo-zoom, 1));
+  transition:
+    transform 720ms var(--control-ease),
+    opacity 320ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Fade the finished shadow without recalculating the blur at every step. */
+  :is(.project-card, .translation-card)::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: 0 12px 38px var(--shadow);
+    opacity: 0;
+    transition: opacity var(--control-move);
+  }
+  :is(.project-card, .translation-card):hover {
+    z-index: 1;
+    border-color: color-mix(in srgb, var(--ink) 50%, var(--line));
+  }
+  :is(.project-card, .translation-card):hover::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .project-card:hover .cover-logo {
+      --logo-zoom: 1.04;
+    }
+  }
 }
 
 .project-card {
@@ -38,10 +76,13 @@
   position: relative;
   display: grid;
   place-items: center;
+  width: 100%;
   aspect-ratio: 2.3;
+  contain: size;
   overflow: hidden;
-  border-radius: var(--card-radius) var(--card-radius) 0 0;
-  background-color: var(--surface);
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0
+    0;
+  background-color: var(--raised);
 }
 
 .project-cover img {
@@ -52,7 +93,12 @@
   object-fit: contain;
 }
 
-.cover-scene .cover-screenshot {
+.project-cover[data-loading] img {
+  opacity: 0;
+  transition: none;
+}
+
+.project-cover .cover-screenshot {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -77,6 +123,13 @@
   margin: auto;
   height: 68%;
   object-position: center;
+}
+
+.cover-scene .cover-logo-combat {
+  inset: 4% 0 auto;
+  margin-inline: auto;
+  width: 36%;
+  height: auto;
 }
 
 .combat-states {
@@ -143,12 +196,15 @@
 
 .cover-server {
   --mark-width: 82%;
-  background: #514031 url('../assets/projects/smp-creative-background.webp')
-    center 58% / cover no-repeat;
+  background-color: #514031;
 }
 
-.cover-server img {
-  transform: translateY(-12%);
+.cover-server .cover-screenshot {
+  object-position: center 58%;
+}
+
+.cover-server .cover-logo {
+  --logo-y: -12%;
 }
 
 .cover-plan {
@@ -184,8 +240,11 @@
 
 .cover-machinery {
   --mark-width: 80%;
-  background: #312c39 url('../assets/projects/bizarre-machinery-menu.webp')
-    center / cover no-repeat;
+  background-color: #312c39;
+}
+
+:is(.cover-server, .cover-machinery) .cover-logo {
+  position: relative;
 }
 
 .project-heading {
@@ -197,7 +256,7 @@
 .translation-heading h3 {
   margin: 0;
   color: var(--accent);
-  font-size: clamp(1.6rem, 2.5vw, 2rem);
+  font-size: clamp(1.85rem, 2.7vw, 2.5rem);
   font-weight: var(--heading-weight);
   line-height: 1.16;
   letter-spacing: -0.025em;
@@ -209,14 +268,15 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   margin-top: 8px;
-  color: var(--quiet);
+  color: var(--ink);
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .project-period {
+  color: var(--quiet);
   padding-inline-start: 12px;
-  border-inline-start: 1px solid currentColor;
+  border-inline-start: 1px solid var(--control-border);
 }
 
 .project-body {
@@ -238,6 +298,8 @@
 .project-body .project-actions,
 .translation-card .project-actions {
   margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
 }
 
 /* Keep four actions in pairs when three would fit and leave one by itself. */
@@ -251,7 +313,7 @@
 
 .community-projects,
 .translation-contributions {
-  margin-top: clamp(42px, 6vw, 72px);
+  margin-top: clamp(58px, 7vw, 108px);
 }
 
 .translation-card {
@@ -288,8 +350,29 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  :is(.project-card, .translation-card):hover {
-    z-index: 1;
-  }
+.project-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 78%,
+    color-mix(in srgb, var(--surface) 36%, transparent)
+  );
+  pointer-events: none;
+}
+.project-body a:not(.project-action) {
+  text-decoration-color: var(--ink);
+}
+.section-lead,
+.toolkit h2 {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.section-lead::after,
+.toolkit h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }

@@ -1,7 +1,6 @@
 ---
 import { pageCopy } from '../lib/translations';
 import Icon from './Icon.astro';
-import GlassSurface from './GlassSurface.astro';
 
 const { profiles } = pageCopy(Astro.params.path);
 ---
@@ -16,12 +15,11 @@ const { profiles } = pageCopy(Astro.params.path);
           aria-label={profile.name}
           aria-describedby={`profile-${profile.icon}-description`}
           href={profile.url}
-          target="_blank"
-          rel="me noopener"
+          target={profile.icon === 'mail' ? undefined : '_blank'}
+          rel={profile.icon === 'mail' ? undefined : 'me noopener'}
         >
-          <Icon name={profile.icon} brand />
-          <span class="profile-preview glass-host" role="tooltip">
-            <GlassSurface />
+          <Icon name={profile.icon} brand={profile.icon !== 'mail'} />
+          <span class="profile-preview" role="tooltip">
             <span class="profile-preview-title">{profile.name}</span>
             <span
               class="profile-preview-description"

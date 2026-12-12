@@ -15,10 +15,6 @@ function positionCard(link: HTMLAnchorElement) {
     Math.min(bounds.left, viewportWidth - gutter - card.offsetWidth),
   );
   link.style.setProperty('--profile-card-offset', `${left - bounds.left}px`);
-  link.style.setProperty(
-    '--profile-card-origin',
-    `${bounds.left + bounds.width / 2 - left}px`,
-  );
 }
 
 function closeCard() {

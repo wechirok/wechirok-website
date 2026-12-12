@@ -6,14 +6,17 @@ import nekogenix from '../assets/projects/nekogenix.webp';
 import nekogenixLogo from '../assets/projects/nekogenix-logo.webp';
 import shot from '../assets/projects/renice-shot.webp';
 import shotLogo from '../assets/projects/renice-shot-logo.webp';
-import combat from '../assets/projects/better-selective-combat.webp';
+import combat from '../assets/projects/better-selective-combat-background.webp';
+import combatLogo from '../assets/projects/better-selective-combat-logo.webp';
 import cubed from '../assets/projects/renice-cubed.webp';
 import squared from '../assets/projects/renice-squared.webp';
 import doUKnowDeY from '../assets/projects/do-u-know-de-y.webp';
 import shelley from '../assets/projects/shelley.webp';
 import creative from '../assets/projects/smp-creative.webp';
+import creativeBackground from '../assets/projects/smp-creative-background.webp';
 import facility from '../assets/projects/scp-sl.webp';
 import machinery from '../assets/projects/bizarre-machinery.webp';
+import machineryBackground from '../assets/projects/bizarre-machinery-menu.webp';
 
 const { combatComparison, projects } = pageCopy(Astro.params.path);
 
@@ -21,21 +24,37 @@ interface Props {
   name: (typeof projects)[number]['name'];
 }
 
-// The combat cover pairs the project's gallery screenshot with its own wordmark.
 const covers = {
   Nekogenix: { image: nekogenix, frame: 'scene', logo: nekogenixLogo },
   'Renice Shot': { image: shot, frame: 'scene', logo: shotLogo },
-  'Better Selective Combat': { image: combat, frame: 'scene' },
+  'Better Selective Combat': {
+    image: combat,
+    frame: 'scene',
+    logo: combatLogo,
+  },
   'Renice Cubed': { image: cubed, frame: 'cube' },
   'Renice Squared': { image: squared, frame: 'square' },
   'Do U Know De Y': { image: doUKnowDeY, frame: 'flight' },
   Shelley: { image: shelley, frame: 'voice' },
-  'SMP & Creative': { image: creative, frame: 'server' },
+  'SMP & Creative': {
+    image: creative,
+    frame: 'server',
+    background: creativeBackground,
+  },
   'SCP: SL server': { image: facility, frame: 'plan' },
-  'Bizarre Machinery': { image: machinery, frame: 'machinery' },
+  'Bizarre Machinery': {
+    image: machinery,
+    frame: 'machinery',
+    background: machineryBackground,
+  },
 } satisfies Record<
   Props['name'],
-  { image: ImageMetadata; frame: string; logo?: ImageMetadata }
+  {
+    image: ImageMetadata;
+    frame: string;
+    logo?: ImageMetadata;
+    background?: ImageMetadata;
+  }
 >;
 
 const { name } = Astro.props;
@@ -58,20 +77,31 @@ const firstOnPage =
   }
 >
   {frame === 'plan' && <ServerCoverVideo />}
+  {'background' in cover && (
+    <img
+      class="cover-screenshot"
+      src={cover.background.src}
+      width={cover.background.width}
+      height={cover.background.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  )}
   {frame === 'scene' ? (
     <Image
       class="cover-screenshot"
       src={image}
       alt=""
       widths={[400, 720, image.width]}
-      sizes="(min-width: 1100px) 520px, (min-width: 760px) 50vw, calc(100vw - 36px)"
+      sizes="(min-width: 1500px) 648px, (min-width: 1061px) 44vw, (min-width: 760px) 50vw, 91vw"
       loading={firstOnPage ? 'eager' : 'lazy'}
       fetchpriority={firstOnPage ? 'high' : undefined}
       decoding="async"
     />
   ) : (
     <img
-      class:list={{ 'server-wordmark': frame === 'plan' }}
+      class:list={['cover-logo', { 'server-wordmark': frame === 'plan' }]}
       src={image.src}
       width={image.width}
       height={image.height}
@@ -90,7 +120,10 @@ const firstOnPage =
     <img
       class:list={[
         'cover-logo',
-        { 'cover-logo-centered': name === 'Renice Shot' },
+        {
+          'cover-logo-centered': name === 'Renice Shot',
+          'cover-logo-combat': isCombatComparison,
+        },
       ]}
       src={logo.src}
       width={logo.width}
@@ -101,3 +134,26 @@ const firstOnPage =
     />
   )}
 </div>
+
+<script>
+  // Wait for the artwork and its logo together without waking offscreen images.
+  async function revealCover(cover: HTMLElement) {
+    const images = Array.from(cover.querySelectorAll('img'));
+    if (images.every((image) => image.complete)) return;
+    cover.setAttribute('data-loading', '');
+    await Promise.allSettled(
+      images.map(async (image) => {
+        if (!image.complete) {
+          await new Promise<void>((resolve) => {
+            image.onload = image.onerror = () => resolve();
+          });
+          image.onload = image.onerror = null;
+        }
+        await image.decode();
+      }),
+    );
+    cover.removeAttribute('data-loading');
+  }
+
+  document.querySelectorAll<HTMLElement>('.project-cover').forEach(revealCover);
+</script>

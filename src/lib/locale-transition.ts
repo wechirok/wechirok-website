@@ -26,7 +26,14 @@ function readText({ element }: TextSnapshot) {
   return element.textContent ?? '';
 }
 
-function writeText({ element }: TextSnapshot, text: string) {
+export function writeLocalizedText(element: HTMLElement, text: string) {
+  if (element.id === 'home-heading') {
+    const split = text.lastIndexOf(' ') + 1;
+    const surname = document.createElement('span');
+    surname.textContent = text.slice(split);
+    element.replaceChildren(text.slice(0, split), surname);
+    return;
+  }
   element.textContent = text;
 }
 
@@ -62,26 +69,26 @@ export function transitionLocaleText(snapshots: TextSnapshot[]) {
       continue;
 
     // Locale and metadata update immediately; only the visual text fades.
-    writeText(snapshot, snapshot.text);
+    writeLocalizedText(element, snapshot.text);
     let animation = element.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 110,
+      duration: 155,
       easing: 'ease-out',
       fill: 'forwards',
     });
     const finish = () => {
       animation.onfinish = null;
       animation.cancel();
-      writeText(snapshot, translated);
+      writeLocalizedText(element, translated);
       active.delete(finish);
     };
     active.add(finish);
 
     animation.onfinish = () => {
-      writeText(snapshot, translated);
+      writeLocalizedText(element, translated);
       animation.onfinish = null;
       animation.cancel();
       animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 170,
+        duration: 230,
         easing: 'ease-out',
       });
       animation.onfinish = finish;
