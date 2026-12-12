@@ -723,7 +723,6 @@ main:focus {
 }
 #about-panel .section-prose p + p {
   margin-top: 1.4em;
-  color: var(--muted);
 }
 #about-panel h1::after {
   content: '';
