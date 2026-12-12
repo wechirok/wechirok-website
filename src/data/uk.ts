@@ -12,6 +12,13 @@ export const site = {
   skipLink: 'Перейти до вмісту',
 };
 
+export const footer = {
+  development: 'Розробка',
+  translations: 'Переклади',
+  contact: 'Зв’язок і підтримка',
+  source: 'Код мого сайту відкритий!',
+};
+
 export const introduction = {
   greeting: 'Ну шо ти?',
   heading: 'Я Артур Вечір',
@@ -214,6 +221,7 @@ const profileDescriptions = {
   'Ko-fi': 'Підтримати мої проєкти.',
   GitHub: 'Код, проєкти й обговорення проблем.',
   Discord: 'Місце, де можна зі мною зв’язатися.',
+  [en.site.email]: 'Напиши мені на пошту.',
   Crowdin: 'Участь у локалізації та перекладах.',
   Weblate: 'Ще одне місце для участі в локалізації та перекладах.',
   Modrinth: 'Модинг і проєкти.',

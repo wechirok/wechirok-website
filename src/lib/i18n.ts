@@ -2,6 +2,7 @@ import {
   captureLocaleText,
   finishLocaleTransitions,
   transitionLocaleText,
+  writeLocalizedText,
 } from './locale-transition';
 
 import { isLocale, type Locale } from './locales';
@@ -53,7 +54,7 @@ export function localize(scope: ParentNode = document) {
     const key = element.dataset.i18n;
     if (key) {
       const text = dictionary.get(key) ?? dictionaries.en.get(key);
-      if (text !== undefined) element.textContent = text;
+      if (text !== undefined) writeLocalizedText(element, text);
     }
     for (const attribute of attributes) {
       const key = element.getAttribute(`data-i18n-${attribute}`);
@@ -71,6 +72,21 @@ export function setLocale(locale: Locale, options: { animate?: boolean } = {}) {
   document.documentElement.lang = locale;
   localize();
 
+  updatePageMetadata();
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    '[data-locale]',
+  )) {
+    button.setAttribute(
+      'aria-checked',
+      String(button.dataset.locale === locale),
+    );
+  }
+  document.dispatchEvent(new Event('localechange'));
+  if (snapshots.length) transitionLocaleText(snapshots);
+}
+
+export function updatePageMetadata() {
   const copy = getCopy();
   const page = document.documentElement.dataset.page;
   const section =
@@ -93,15 +109,4 @@ export function setLocale(locale: Locale, options: { animate?: boolean } = {}) {
   document
     .querySelector('meta[property="og:description"]')
     ?.setAttribute('content', description);
-
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    '[data-locale]',
-  )) {
-    button.setAttribute(
-      'aria-checked',
-      String(button.dataset.locale === locale),
-    );
-  }
-  document.dispatchEvent(new Event('localechange'));
-  if (snapshots.length) transitionLocaleText(snapshots);
 }

@@ -13,6 +13,13 @@ export const site = {
   skipLink: 'Zum Inhalt springen',
 };
 
+export const footer = {
+  development: 'Entwicklung',
+  translations: 'Übersetzungen',
+  contact: 'Kontakt & Support',
+  source: 'Der Quellcode meiner Website ist öffentlich!',
+};
+
 export const introduction = {
   greeting: 'Hallo!',
   heading: 'Ich bin Artur Vechir',
@@ -221,6 +228,7 @@ const profileDescriptions = {
   Modrinth: 'Modding-Projekte.',
   CurseForge: 'Noch ein Ort für Modding-Projekte.',
   Discord: 'Hier kannst du mich erreichen.',
+  [en.site.email]: 'Schreib mir eine E-Mail.',
 } satisfies Record<(typeof en.profiles)[number]['name'], string>;
 export const profiles = en.profiles.map((profile) => ({
   ...profile,

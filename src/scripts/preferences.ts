@@ -1,10 +1,7 @@
+import { menuMotion } from '../lib/menu-motion';
 import { getLocale, setLocale } from '../lib/i18n';
-import {
-  isLocale,
-  localeSegment,
-  routeLocale,
-  type Locale,
-} from '../lib/locales';
+import { isLocale, routeLocale } from '../lib/locales';
+import { syncAddress } from '../lib/section-address';
 import { withBase } from '../lib/paths';
 
 function readPreference(key: string) {
@@ -33,7 +30,7 @@ function setTheme(theme: 'dark' | 'light') {
   if (favicon && iconUrl) favicon.href = iconUrl;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#50505c' : '#eeeef3');
+    ?.setAttribute('content', theme === 'dark' ? '#121011' : '#faf8f6');
   document
     .querySelector('meta[name="color-scheme"]')
     ?.setAttribute('content', theme);
@@ -63,32 +60,6 @@ if (preferences) {
       if (isLocale(language)) return language;
     }
     return 'en';
-  };
-  const syncAddress = (locale: Locale) => {
-    const prefix = withBase(localeSegment(locale) + '/');
-    for (const link of document.querySelectorAll<HTMLAnchorElement>(
-      'a[data-local-path]',
-    )) {
-      link.href = prefix + link.dataset.localPath;
-    }
-    const alternate = document.querySelector<HTMLLinkElement>(
-      `link[hreflang="${locale}"]`,
-    );
-    if (!alternate) return;
-    const pathname = new URL(alternate.href).pathname;
-    if (location.pathname !== pathname) {
-      history.replaceState(
-        history.state,
-        '',
-        pathname + location.search + location.hash,
-      );
-    }
-    document
-      .querySelector('link[rel="canonical"]')
-      ?.setAttribute('href', alternate.href);
-    document
-      .querySelector('meta[property="og:url"]')
-      ?.setAttribute('content', alternate.href);
   };
   const refreshLocale = () => {
     const locale = preferredLocale();
@@ -125,61 +96,13 @@ if (preferences) {
       menu.querySelectorAll<HTMLButtonElement>('[data-locale]'),
     );
     let menuOpen = false;
-    let menuAnimations: Animation[] = [];
-    const fadeTargets = Array.from(
-      menu.querySelectorAll<HTMLElement>(
-        ':scope > .glass-surface, :scope > button',
-      ),
-    );
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finishMenuAnimation = () => {
-      if (!menuOpen) menu.hidden = true;
-      for (const animation of menuAnimations) animation.cancel();
-      menuAnimations = [];
-    };
-    motion.addEventListener('change', () => {
-      if (motion.matches) finishMenuAnimation();
-    });
+    const motion = menuMotion(menu);
     const setMenuOpen = (open: boolean) => {
       if (menuOpen === open) return;
-      const collapsed = {
-        transform: 'translateY(-6px) scale(0.98)',
-      };
-      const expanded = { transform: 'translateY(0) scale(1)' };
-      const style = getComputedStyle(menu);
-      const from = menu.hidden ? collapsed : { transform: style.transform };
-      const fadeFrom = fadeTargets.map((target) =>
-        menu.hidden ? '0' : getComputedStyle(target).opacity,
-      );
-      for (const animation of menuAnimations) animation.cancel();
-      menuAnimations = [];
       menuOpen = open;
-      menu.hidden = false;
       menu.inert = !open;
       toggle.setAttribute('aria-expanded', String(open));
-      if (motion.matches || typeof menu.animate !== 'function') {
-        finishMenuAnimation();
-        return;
-      }
-      const timing: KeyframeAnimationOptions = {
-        duration: open ? 200 : 160,
-        easing: open ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-in',
-        fill: 'both',
-      };
-      const movement = menu.animate(
-        [from, open ? expanded : collapsed],
-        timing,
-      );
-      menuAnimations = [
-        movement,
-        ...fadeTargets.map((target, index) =>
-          target.animate(
-            [{ opacity: fadeFrom[index] }, { opacity: open ? '1' : '0' }],
-            timing,
-          ),
-        ),
-      ];
-      movement.onfinish = finishMenuAnimation;
+      motion.play(open);
     };
 
     const openMenu = (

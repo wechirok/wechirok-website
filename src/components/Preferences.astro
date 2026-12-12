@@ -1,9 +1,9 @@
 ---
 import { pageCopy } from '../lib/translations';
 import Icon from './Icon.astro';
+import Identity from './Identity.astro';
 import SectionNavigation from './SectionNavigation.astro';
 import Tooltip from './Tooltip.astro';
-import GlassSurface from './GlassSurface.astro';
 
 const { preferences, site } = pageCopy(Astro.params.path);
 
@@ -20,8 +20,8 @@ const languages = [
 ] as const;
 ---
 
-<header class="preferences-bar page-shell glass-host" hidden={!showNavigation}>
-  <GlassSurface />
+<header class="preferences-bar page-shell" hidden={!showNavigation}>
+  <Identity name={site.name} {showNavigation} />
   {showNavigation && <SectionNavigation />}
   <div class="preferences-controls" data-preferences hidden>
     <div
@@ -31,33 +31,31 @@ const languages = [
       data-i18n-aria-label="preferences.theme"
     >
       <button
-        class="preference-button tooltip-trigger glass-host"
+        class="preference-button tooltip-trigger"
         type="button"
         data-theme-choice="dark"
         aria-pressed="true"
         aria-label={preferences.dark}
         data-i18n-aria-label="preferences.dark"
       >
-        <GlassSurface />
         <Icon name="moon" />
         <Tooltip i18n="preferences.dark">{preferences.dark}</Tooltip>
       </button>
       <button
-        class="preference-button tooltip-trigger glass-host"
+        class="preference-button tooltip-trigger"
         type="button"
         data-theme-choice="light"
         aria-pressed="false"
         aria-label={preferences.light}
         data-i18n-aria-label="preferences.light"
       >
-        <GlassSurface />
         <Icon name="sun" />
         <Tooltip i18n="preferences.light">{preferences.light}</Tooltip>
       </button>
     </div>
     <div class="language-picker" data-language-picker>
       <button
-        class="preference-button tooltip-trigger glass-host"
+        class="preference-button tooltip-trigger"
         type="button"
         data-language-toggle
         aria-label={preferences.language}
@@ -66,20 +64,18 @@ const languages = [
         aria-expanded="false"
         aria-controls="language-menu"
       >
-        <GlassSurface />
         <Icon name="languages" />
         <Tooltip i18n="preferences.language">{preferences.language}</Tooltip>
       </button>
       <div
         id="language-menu"
-        class="language-menu glass-host"
+        class="language-menu"
         role="menu"
         aria-label={preferences.language}
         data-i18n-aria-label="preferences.language"
         data-language-menu
         hidden
       >
-        <GlassSurface />
         {languages.map((language) => (
           <button
             type="button"

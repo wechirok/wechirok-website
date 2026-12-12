@@ -5,7 +5,6 @@ import { localeSegment, routeLocale } from '../lib/locales';
 import { withBase } from '../lib/paths';
 import Icon from './Icon.astro';
 import Tooltip from './Tooltip.astro';
-import GlassSurface from './GlassSurface.astro';
 
 const { navigation, sections } = pageCopy(Astro.params.path);
 ---
@@ -17,7 +16,7 @@ const { navigation, sections } = pageCopy(Astro.params.path);
   data-section-navigation
 >
   <button
-    class="preference-button navigation-toggle tooltip-trigger glass-host"
+    class="preference-button navigation-toggle tooltip-trigger"
     type="button"
     data-navigation-toggle
     aria-label={navigation.menu}
@@ -25,7 +24,6 @@ const { navigation, sections } = pageCopy(Astro.params.path);
     aria-expanded="false"
     aria-controls="section-navigation-links"
   >
-    <GlassSurface />
     <span class="navigation-toggle-open">
       <Icon name="menu" />
     </span>
@@ -35,11 +33,10 @@ const { navigation, sections } = pageCopy(Astro.params.path);
     <Tooltip i18n="navigation.menu">{navigation.menu}</Tooltip>
   </button>
   <div
-    class="navigation-links glass-host"
+    class="navigation-links"
     id="section-navigation-links"
     data-navigation-links
   >
-    <GlassSurface />
     {destinations.map(({ name, icon }) => (
       <a
         class="navigation-button"

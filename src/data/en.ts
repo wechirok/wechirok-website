@@ -1,10 +1,18 @@
 export const site = {
   name: 'Wechirok',
+  email: 'contact@wechirok.com' as const,
   language: 'en',
   title: 'Wechirok',
   description:
     'Everything you wanted (and didn’t want) to know about me and my projects!',
   skipLink: 'Skip to content',
+};
+
+export const footer = {
+  development: 'Development',
+  translations: 'Translations',
+  contact: 'Contact & support',
+  source: 'My website’s source code is public!',
 };
 
 export const introduction = {
@@ -345,6 +353,12 @@ export const profiles = [
     icon: 'discord',
     description: 'A place to get in touch.',
     url: 'https://discord.com/users/526310915549691905',
+  },
+  {
+    name: site.email,
+    icon: 'mail',
+    description: 'Send me an email.',
+    url: `mailto:${site.email}`,
   },
 ] as const;
 

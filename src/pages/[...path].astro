@@ -1,12 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionContent from '../components/SectionContent.astro';
-import Icon from '../components/Icon.astro';
 import { sections, type SectionName } from '../data/en';
-import { locales, localeSegment, routeLocale } from '../lib/locales';
+import { locales, localeSegment } from '../lib/locales';
 import { pageCopy } from '../lib/translations';
 import PersonalSpace from '../components/PersonalSpace.astro';
-import { withBase } from '../lib/paths';
 
 export function getStaticPaths() {
   return [undefined, ...locales].flatMap((locale) =>
@@ -23,11 +20,7 @@ export function getStaticPaths() {
 }
 
 const name = Astro.props.section;
-const {
-  site,
-  navigation,
-  sections: localizedSections,
-} = pageCopy(Astro.params.path);
+const { site, sections: localizedSections } = pageCopy(Astro.params.path);
 const section = name && localizedSections[name];
 ---
 
@@ -36,27 +29,5 @@ const section = name && localizedSections[name];
   description={section?.description}
   page={name}
 >
-  {section && name ? (
-    <article class="document-page">
-      <a
-        class="back-link with-icon"
-        data-local-path=""
-        href={withBase(
-          localeSegment(routeLocale(Astro.params.path) ?? 'en') + '/',
-        )}
-        target="_blank"
-        rel="noopener"
-      >
-        <Icon name="arrow-left" />
-        <span class="home-label">
-          <Icon name="house" />
-          <span data-i18n="navigation.home">{navigation.home}</span>
-        </span>
-      </a>
-      <h1 data-i18n={`sections.${name}.title`}>{section.title}</h1>
-      <SectionContent name={name} />
-    </article>
-  ) : (
-    <PersonalSpace />
-  )}
+  <PersonalSpace initial={name} />
 </BaseLayout>

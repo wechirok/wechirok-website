@@ -1,7 +1,6 @@
 ---
 import { pageCopy } from '../lib/translations';
 import ProjectActions from './ProjectActions.astro';
-import GlassSurface from './GlassSurface.astro';
 import prism from '../assets/projects/prism-launcher.webp';
 import fabulouslyOptimized from '../assets/projects/fabulously-optimized.webp';
 
@@ -31,8 +30,7 @@ const marks = {
   </div>
   <ul class="translation-grid" role="list">
     {translationContributions.projects.map((project, index) => (
-      <li class="translation-card glass-host">
-        <GlassSurface />
+      <li class="translation-card">
         <div class="translation-heading">
           <img
             src={marks[project.name].src}
