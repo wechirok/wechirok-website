@@ -457,7 +457,8 @@ main:focus {
   pointer-events: auto;
 }
 
-.navigation-toggle {
+.navigation-toggle,
+[data-theme-toggle] {
   display: none;
 }
 
@@ -1067,6 +1068,22 @@ main:focus {
     display: grid;
   }
 
+  [data-navigation-ready]::before {
+    content: '';
+    align-self: center;
+    height: 22px;
+    width: 1px;
+    margin-inline: 5px;
+    background: var(--control-border);
+  }
+
+  [data-theme-choice] {
+    display: none;
+  }
+  [data-theme-toggle] {
+    display: grid;
+  }
+  [data-theme-toggle] > .icon,
   .navigation-toggle-open,
   .navigation-toggle-close {
     display: grid;
@@ -1074,6 +1091,12 @@ main:focus {
     transition:
       opacity var(--control-fade),
       transform var(--control-move);
+  }
+
+  :root[data-theme='dark'] [data-theme-toggle] > .icon:last-of-type,
+  :root[data-theme='light'] [data-theme-toggle] > .icon:first-of-type {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.65);
   }
 
   .navigation-toggle-close {
@@ -1148,19 +1171,25 @@ main:focus {
 @media (max-width: 760px) {
   :root {
     --gutter: clamp(18px, 5vw, 32px);
-    --header: 54px;
+    --header: 50px;
     --header-offset: 8px;
   }
-  .preferences-bar,
-  .preferences-controls {
-    gap: 4px;
-  }
   .preferences-bar {
+    gap: 0;
     padding-inline: 10px 4px;
     border-radius: 15px;
   }
+  .preferences-controls {
+    gap: 0;
+  }
+  .preference-button {
+    --icon-size: 20px;
+    padding: 0;
+    background: transparent;
+  }
   .language-picker {
-    padding-left: 4px;
+    border-left: 0;
+    padding-left: 0;
   }
   .text-list,
   .toolkit-columns {
@@ -1233,10 +1262,6 @@ main:focus {
 @media (max-width: 380px) {
   .preferences-bar {
     width: calc(100% - 20px);
-  }
-  .preference-button {
-    width: clamp(32px, 12vw, 44px);
-    padding-inline: 5px;
   }
   .profile-link {
     --icon-size: 20px;
