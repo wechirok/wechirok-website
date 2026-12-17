@@ -3,6 +3,7 @@ import { getLocale, setLocale } from '../lib/i18n';
 import { isLocale, routeLocale } from '../lib/locales';
 import { syncAddress } from '../lib/section-address';
 import { withBase } from '../lib/paths';
+import { canPreload } from '../lib/preload';
 
 function readPreference(key: string) {
   try {
@@ -66,8 +67,8 @@ if (preferences) {
     if (locale !== getLocale()) setLocale(locale);
     syncAddress(locale);
   };
-  setLocale(preferredLocale());
-  syncAddress(getLocale());
+  // Astro already rendered the requested locale for explicit language URLs.
+  refreshLocale();
   window.addEventListener('popstate', () => {
     addressChoice = routeLocale(location.pathname.slice(withBase().length));
     refreshLocale();
@@ -100,7 +101,6 @@ if (preferences) {
     const setMenuOpen = (open: boolean) => {
       if (menuOpen === open) return;
       menuOpen = open;
-      menu.inert = !open;
       toggle.setAttribute('aria-expanded', String(open));
       motion.play(open);
     };
@@ -108,6 +108,15 @@ if (preferences) {
     const openMenu = (
       index = items.findIndex((item) => item.dataset.locale === getLocale()),
     ) => {
+      // Start the alternate heading subset before the visitor selects a language.
+      if (canPreload()) {
+        const sample = ['ru', 'uk'].includes(getLocale()) ? 'A' : 'Я';
+        void document.fonts
+          ?.load('450 1em "Source Serif 4"', sample)
+          .catch(() => {
+            // A failed font request must not interrupt language selection.
+          });
+      }
       setMenuOpen(true);
       items[Math.max(0, index)]?.focus({ preventScroll: true });
     };

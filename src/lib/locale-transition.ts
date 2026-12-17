@@ -5,7 +5,7 @@ interface TextSnapshot {
 
 const active = new Set<() => void>();
 const excluded =
-  '.visually-hidden, [hidden], [data-language-picker], .tooltip-label';
+  '.visually-hidden, [hidden], [inert], [data-language-picker], .tooltip-label, .profile-preview';
 let motion: MediaQueryList | undefined;
 
 export function finishLocaleTransitions() {

@@ -6,6 +6,10 @@ import Footer from '../components/Footer.astro';
 import '../styles/landscape.css';
 import { withBase } from '../lib/paths';
 import '../styles/global.css';
+import latinUI from '../assets/fonts/noto-sans-latin-normal.woff2?url';
+import cyrillicUI from '../assets/fonts/noto-sans-cyrillic-normal.woff2?url';
+import latinHeading from '../assets/fonts/source-serif-4-latin-standard-normal.woff2?url';
+import cyrillicHeading from '../assets/fonts/source-serif-4-cyrillic-standard-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -14,6 +18,10 @@ interface Props {
 }
 
 const { site } = pageCopy(Astro.params.path);
+const headingFont =
+  site.language === 'uk' || site.language === 'ru'
+    ? cyrillicHeading
+    : latinHeading;
 const routeLanguage = routeLocale(Astro.params.path);
 const {
   title = site.title,
@@ -45,6 +53,16 @@ const canonical =
     <meta name="description" content={description} />
     <meta name="theme-color" content="#121011" />
     <meta name="color-scheme" content="dark" />
+    {/* Every language menu uses both scripts, even on an English page. */}
+    {[latinUI, cyrillicUI, headingFont].map((href) => (
+      <link
+        rel="preload"
+        as="font"
+        type="font/woff2"
+        {href}
+        crossorigin="anonymous"
+      />
+    ))}
     <link
       rel="icon"
       type="image/svg+xml"

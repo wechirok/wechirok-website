@@ -6,6 +6,8 @@ import {
 } from '../lib/section-gestures';
 import { getLocale, updatePageMetadata } from '../lib/i18n';
 import { addressSection, syncAddress } from '../lib/section-address';
+import { canPreload } from '../lib/preload';
+import './tooltips';
 
 interface TransitionOptions {
   axis?: GestureAxis;
@@ -63,6 +65,25 @@ if (root && stage && homeButton) {
   markCurrent();
   const sectionOrder = Array.from(panels.keys());
 
+  // Use the existing images so the browser selects the right srcset once.
+  const startProjectRow = (edge: 'top' | 'bottom') => {
+    const panel = panels.get('projects');
+    if (!panel) return;
+    const cards = Array.from(
+      panel.querySelectorAll('.project-card, .translation-card'),
+    );
+    const count = matchMedia('(min-width: 760px)').matches ? 2 : 1;
+    const row = edge === 'bottom' ? cards.slice(-count) : cards.slice(0, count);
+    for (const card of row) {
+      for (const image of card.querySelectorAll('img[loading="lazy"]')) {
+        image.setAttribute('loading', 'eager');
+      }
+    }
+  };
+  const prepareProjects = () => {
+    if (current !== 'projects' && canPreload()) startProjectRow('top');
+  };
+
   const show = (
     name: string,
     {
@@ -87,19 +108,7 @@ if (root && stage && homeButton) {
     if (footer && current === 'about') outgoing.push(footer);
     if (footer && name === 'about') incoming.push(footer);
 
-    if (name === 'projects') {
-      // Start the destination row during the exit, including reverse scroll.
-      const cards = Array.from(
-        next.querySelectorAll('.project-card, .translation-card'),
-      );
-      const count = window.matchMedia('(min-width: 760px)').matches ? 2 : 1;
-      const row =
-        scroll === 'bottom' ? cards.slice(-count) : cards.slice(0, count);
-      for (const card of row) {
-        for (const image of card.querySelectorAll('img'))
-          image.loading = 'eager';
-      }
-    }
+    if (name === 'projects') startProjectRow(scroll);
     const switchPage = () => {
       next.hidden = false;
       for (const element of incoming) element.hidden = false;
@@ -163,7 +172,11 @@ if (root && stage && homeButton) {
       });
     },
   });
-  for (const link of links)
+  for (const link of links) {
+    if (link.dataset.section === 'projects') {
+      link.addEventListener('pointerenter', prepareProjects);
+      link.addEventListener('focus', prepareProjects);
+    }
     link.addEventListener('click', (event) => {
       if (
         !event.ctrlKey &&
@@ -176,6 +189,7 @@ if (root && stage && homeButton) {
         navigate(link.dataset.section!);
       }
     });
+  }
   window.addEventListener('popstate', () => show(addressSection()));
   window.addEventListener('hashchange', () => {
     syncAddress(getLocale());
