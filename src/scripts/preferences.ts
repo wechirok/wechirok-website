@@ -1,5 +1,5 @@
 import { menuMotion } from '../lib/menu-motion';
-import { getLocale, setLocale } from '../lib/i18n';
+import { getLocale, localize, setLocale } from '../lib/i18n';
 import { isLocale, routeLocale } from '../lib/locales';
 import { syncAddress } from '../lib/section-address';
 import { withBase } from '../lib/paths';
@@ -35,6 +35,18 @@ function setTheme(theme: 'dark' | 'light') {
   document
     .querySelector('meta[name="color-scheme"]')
     ?.setAttribute('content', theme);
+  const toggle = document.querySelector<HTMLButtonElement>(
+    '[data-theme-toggle]',
+  );
+  if (toggle) {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const key = `preferences.${next}`;
+    toggle.dataset.themeToggle = next;
+    toggle.dataset.i18nAriaLabel = key;
+    const label = toggle.querySelector<HTMLElement>('[data-i18n]');
+    if (label) label.dataset.i18n = key;
+    localize(toggle);
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     '[data-theme-choice]',
   )) {
@@ -188,7 +200,7 @@ if (preferences) {
       rememberPreference(languageKey, locale);
       closeLanguageMenu?.(true);
     }
-    const theme = button.dataset.themeChoice;
+    const theme = button.dataset.themeChoice ?? button.dataset.themeToggle;
     if (theme === 'dark' || theme === 'light') {
       setTheme(theme);
       rememberPreference('wechirok.theme', theme);

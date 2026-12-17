@@ -33,6 +33,17 @@ const languages = [
       <button
         class="preference-button tooltip-trigger"
         type="button"
+        data-theme-toggle="light"
+        aria-label={preferences.light}
+        data-i18n-aria-label="preferences.light"
+      >
+        <Icon name="sun" />
+        <Icon name="moon" />
+        <Tooltip i18n="preferences.light">{preferences.light}</Tooltip>
+      </button>
+      <button
+        class="preference-button tooltip-trigger"
+        type="button"
         data-theme-choice="dark"
         aria-pressed="true"
         aria-label={preferences.dark}
