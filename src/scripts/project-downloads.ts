@@ -73,19 +73,6 @@ function animate() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
 }
 
-function alignTooltip(counter: Counter) {
-  const button = counter.element.parentElement;
-  const tooltip = button?.querySelector<HTMLElement>('.tooltip-label');
-  if (!button || !tooltip || !button.getClientRects().length) return;
-  const left = button.getBoundingClientRect().left;
-  const viewport = document.documentElement.clientWidth;
-  const offset = Math.max(
-    18 - left,
-    Math.min(0, viewport - 18 - left - tooltip.offsetWidth),
-  );
-  button.style.setProperty('--download-tooltip-offset', `${offset}px`);
-}
-
 function render(counter: Counter, useMotion = false) {
   const now = performance.now();
   const copy = getCopy().projectActions;
@@ -124,7 +111,6 @@ function render(counter: Counter, useMotion = false) {
     status.textContent = copy.lastAvailable;
     status.hidden = !counter.stale || counter.total === undefined;
   }
-  alignTooltip(counter);
   animate();
 }
 
@@ -204,30 +190,22 @@ function refresh() {
 }
 
 if (counters.length) {
-  counters.forEach((counter) => render(counter));
-  // Animate only counters in view, including those waiting in the request queue.
+  // Build the digit reels only for visible counters, including queued ones.
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const counter = counters.find(
         (item) => item.element.parentElement === entry.target,
       );
-      if (counter) counter.visible = entry.isIntersecting;
+      if (!counter) continue;
+      counter.visible = entry.isIntersecting;
+      if (counter.visible) render(counter);
     }
-    counters.forEach(alignTooltip);
     refresh();
-    animate();
   });
   for (const counter of counters) {
     const button = counter.element.parentElement;
-    if (button) {
-      observer.observe(button);
-      button.addEventListener('pointerenter', () => alignTooltip(counter));
-      button.addEventListener('focusin', () => alignTooltip(counter));
-    }
+    if (button) observer.observe(button);
   }
-  window.addEventListener('resize', () => {
-    counters.forEach(alignTooltip);
-  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);
@@ -238,8 +216,10 @@ if (counters.length) {
     }
   });
   motion.addEventListener('change', animate);
-  document.addEventListener('localechange', () =>
-    counters.forEach((counter) => render(counter)),
-  );
+  document.addEventListener('localechange', () => {
+    for (const counter of counters) {
+      if (counter.visible) render(counter);
+    }
+  });
   window.setInterval(refresh, 60_000);
 }

@@ -16,7 +16,6 @@ if (navigation && toggle && links) {
   const setOpen = (next: boolean, restoreFocus = false) => {
     if (!compact.matches || next === open) return;
     open = next;
-    links.inert = !open;
     toggle.setAttribute('aria-expanded', String(open));
     motion.play(open);
     if (restoreFocus) toggle.focus({ preventScroll: true });
@@ -27,7 +26,6 @@ if (navigation && toggle && links) {
     const focusOnToggle = document.activeElement === toggle;
     open = false;
     toggle.setAttribute('aria-expanded', 'false');
-    links.inert = compact.matches;
     motion.settle(!compact.matches);
     if (compact.matches && focusInLinks) toggle.focus({ preventScroll: true });
     if (!compact.matches && focusOnToggle) {
