@@ -1,4 +1,5 @@
 import { vertex, field, embers, points } from '../lib/thermal-shaders.ts';
+import { size, thermalNoise } from '../lib/thermal-noise.ts';
 
 function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
   const handle = gl.createProgram();
@@ -36,26 +37,43 @@ function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
   };
 }
 
-function landscape(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', {
-    antialias: false,
-    alpha: false,
-    depth: false,
-    stencil: false,
-    failIfMajorPerformanceCaveat: true,
-  });
-  if (!gl) return;
+function prepare(gl: WebGL2RenderingContext, tile: Float32Array) {
+  const surface = program(gl, vertex, field);
+  const sparks = program(gl, embers, points);
+  if (!surface || !sparks) return;
+  const texture = gl.createTexture();
+  if (!texture) return;
+  // Both programs share this context. Only the field uses texture unit zero.
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  // Half floats avoid visible steps as thin contours cross texel boundaries.
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R16F,
+    size,
+    size,
+    0,
+    gl.RED,
+    gl.FLOAT,
+    tile,
+  );
+  return [surface, sparks] as const;
+}
 
+function landscape(canvas: HTMLCanvasElement) {
+  let gl: WebGL2RenderingContext | null = null;
+  let noise = thermalNoise();
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
-  let surface = program(gl, vertex, field);
-  let sparks = program(gl, embers, points);
-  if (!surface || !sparks) return;
+  let renderer: ReturnType<typeof prepare>;
   let visible = false;
   let live = false;
   let frame = 0;
   let previous = 0;
+  let lastCallback = 0;
   let time = Math.random() * 40;
   let scroll = 0;
   let x = 0.72,
@@ -67,40 +85,73 @@ function landscape(canvas: HTMLCanvasElement) {
   let width = 0,
     height = 0,
     scale = 1;
-  let quality = 1,
-    slowFrames = 0;
+  let constrained = false;
+  let slow = 0;
+  let stable = 0;
+  let needsResize = true;
 
   function resize() {
-    const budget = (compact.matches ? 200_000 : 560_000) * quality;
-    scale = Math.min(devicePixelRatio, 2, Math.sqrt(budget / (width * height)));
-    canvas.width = Math.max(1, Math.floor(width * scale));
-    canvas.height = Math.max(1, Math.floor(height * scale));
+    const budget = compact.matches ? 420_000 : 720_000;
+    const pixels = constrained ? budget * 0.72 : budget;
+    scale = Math.min(
+      devicePixelRatio,
+      1.5,
+      Math.sqrt(pixels / (width * height)),
+    );
+    const w = Math.max(1, Math.floor(width * scale));
+    const h = Math.max(1, Math.floor(height * scale));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    needsResize = false;
+  }
+
+  function pace(dt: number) {
+    // Ignore isolated stalls. Ease the load for sustained drops, then
+    // restore detail only after several seconds of consistent delivery.
+    if (!constrained) {
+      slow = Math.max(0, slow + (dt > 25 ? Math.min(dt, 100) : -dt));
+      if (slow < 900) return;
+    } else {
+      stable = dt < 22 ? stable + dt : 0;
+      if (stable < 6000) return;
+    }
+    constrained = !constrained;
+    slow = stable = 0;
+    needsResize = true;
   }
 
   function tick(now: number) {
     frame = 0;
-    if (
-      !gl ||
-      !surface ||
-      !sparks ||
-      !visible ||
-      document.hidden ||
-      !width ||
-      !height ||
-      gl.isContextLost()
-    )
+    if (!visible || root.dataset.page || document.hidden || !width || !height)
       return;
+    gl ??= canvas.getContext('webgl2', {
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'low-power',
+      failIfMajorPerformanceCaveat: true,
+    });
+    if (!gl || gl.isContextLost()) return;
+    if (!renderer) {
+      const tile = noise.next();
+      if (!tile.done) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      if (!tile.value) return;
+      renderer = prepare(gl, tile.value);
+      if (!renderer) return;
+    }
+    // Measure browser callbacks, including skipped frames. A deliberate
+    // 30 fps cap must not be mistaken for a slow or recovering device.
+    if (lastCallback) pace(now - lastCallback);
+    lastCallback = now;
     const dt = previous ? now - previous : 0;
     if (!still.matches) frame = requestAnimationFrame(tick);
-    if (previous && dt < (compact.matches ? 32 : 15) && !still.matches) return;
+    if (previous && dt < (constrained ? 30 : 15) && !still.matches) return;
     previous = now;
-    // Ignore short stalls while loading. Downsample only on sustained slow frames.
-    slowFrames = dt > 48 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames >= 30 && quality > 0.4) {
-      quality *= 0.6;
-      slowFrames = 0;
-      resize();
-    }
+    if (needsResize) resize();
     const step = Math.min(dt, 80) / 1000;
     const follow = 1 - Math.exp(-step * 8);
     x += (tx - x) * follow;
@@ -110,14 +161,14 @@ function landscape(canvas: HTMLCanvasElement) {
     time += step * (1 + scroll * 0.8);
     const light = root.dataset.theme === 'light';
     gl.viewport(0, 0, canvas.width, canvas.height);
-    for (const pass of [surface, sparks]) {
+    for (const pass of renderer) {
       gl.useProgram(pass.handle);
       gl.uniform2f(pass.resolution, canvas.width, canvas.height);
       gl.uniform2f(pass.mouse, x, y);
       gl.uniform1f(pass.time, time);
       gl.uniform1f(pass.heat, heat);
       gl.uniform1i(pass.light, Number(light));
-      if (pass === surface) {
+      if (pass === renderer[0]) {
         gl.disable(gl.BLEND);
         gl.uniform1f(pass.scroll, scroll);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -137,15 +188,23 @@ function landscape(canvas: HTMLCanvasElement) {
 
   function refresh() {
     cancelAnimationFrame(frame);
-    previous = 0;
-    frame = requestAnimationFrame(tick);
+    previous = lastCallback = 0;
+    slow = stable = 0;
+    frame =
+      visible && !document.hidden && !root.dataset.page
+        ? requestAnimationFrame(tick)
+        : 0;
+  }
+
+  function invalidateSize() {
+    needsResize = true;
+    refresh();
   }
 
   new ResizeObserver(([entry]) => {
-    if (!entry?.contentRect.width || !entry.contentRect.height) return;
+    if (!entry) return;
     ({ width, height } = entry.contentRect);
-    resize();
-    refresh();
+    invalidateSize();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
@@ -153,13 +212,14 @@ function landscape(canvas: HTMLCanvasElement) {
   }).observe(canvas);
   new MutationObserver(refresh).observe(root, {
     attributes: true,
-    attributeFilter: ['data-theme'],
+    attributeFilter: ['data-theme', 'data-page'],
   });
   document.addEventListener(
     'pointermove',
     (event) => {
       if (
         !visible ||
+        root.dataset.page ||
         !width ||
         !height ||
         still.matches ||
@@ -177,6 +237,7 @@ function landscape(canvas: HTMLCanvasElement) {
   });
   document.addEventListener('visibilitychange', refresh);
   still.addEventListener('change', refresh);
+  compact.addEventListener('change', invalidateSize);
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     cancelAnimationFrame(frame);
@@ -184,9 +245,9 @@ function landscape(canvas: HTMLCanvasElement) {
     canvas.classList.remove('live');
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    surface = program(gl, vertex, field);
-    sparks = program(gl, embers, points);
-    refresh();
+    renderer = undefined;
+    noise = thermalNoise();
+    invalidateSize();
   });
 }
 
