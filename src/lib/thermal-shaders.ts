@@ -1,5 +1,6 @@
 // Adapted from Tjabooo/tjabo.dev, components/HeroCanvas.js (a27e125).
 // Copyright (c) 2026 Oliver (Tjabooo). MIT license in public/tjabo-MIT.txt.
+import { period } from './thermal-noise.ts';
 
 export const vertex = `#version 300 es
 out vec2 vUv;
@@ -18,18 +19,10 @@ uniform vec2 uMouse;
 uniform float uHeat;
 uniform float uScroll;
 uniform bool uLight;
+uniform highp sampler2D uNoise;
 
-float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-const mat2 R = mat2(1.6, 1.2, -1.2, 1.6);
 float fbm(vec2 p) {
-  float v = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = R * p; a *= 0.5; }
-  return v;
+  return texture(uNoise, p / ${period}.0).r;
 }
 
 void main() {
@@ -39,14 +32,15 @@ void main() {
   vec2 m = vec2(uMouse.x * aspect, uMouse.y);
   float t = uTime * 0.05;
 
-  // cursor heat: a soft bump that bends the field and shimmers
-  vec2 dm = p - m;
-  float heat = exp(-dot(dm, dm) * 7.0) * uHeat;
-
   vec2 q = p * 1.35 + vec2(0.0, -t * 2.2 - uScroll * 0.9);
   vec2 w = vec2(fbm(q + vec2(0.0, t)), fbm(q + vec2(5.2, 1.3) - t * 0.7));
   q += (w - 0.5) * 1.6;
-  q += dm * heat * 0.9 + vec2(0.0, sin(uTime * 3.0 + p.x * 40.0) * 0.004 * heat);
+  float heat = 0.0;
+  if (uHeat > 0.001) {
+    vec2 dm = p - m;
+    heat = exp(-dot(dm, dm) * 7.0) * uHeat;
+    q += dm * heat * 0.9 + vec2(0.0, sin(uTime * 3.0 + p.x * 40.0) * 0.004 * heat);
+  }
   float f = fbm(q * 1.25 + vec2(t * 0.4, -t * 1.6));
 
   // heat rises from the bottom edge
@@ -55,9 +49,10 @@ void main() {
 
   // isotherms: thin glowing contour lines of the field
   float v = f * 11.0 + base * 3.0;
-  float d = abs(fract(v) - 0.5) / max(fwidth(v), 1e-3);
+  float width = fwidth(v);
+  float d = abs(fract(v) - 0.5) / max(width, 1e-3);
   float line = 1.0 - smoothstep(0.0, 1.6, d);
-  float major = 1.0 - smoothstep(0.0, 2.2, abs(fract(v / 4.0) - 0.5) / max(fwidth(v / 4.0), 1e-3));
+  float major = 1.0 - smoothstep(0.0, 2.2, abs(fract(v / 4.0) - 0.5) / max(width * 0.25, 1e-3));
 
   vec3 bg = uLight ? vec3(250,248,246) / 255.0 : vec3(18,16,17) / 255.0;
   vec3 deep = uLight ? vec3(1.0, 0.80, 0.76) : vec3(0.24, 0.055, 0.065);
