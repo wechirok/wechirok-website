@@ -57,7 +57,6 @@ const { name, showNavigation } = Astro.props;
     });
     identity.addEventListener('blur', close);
 
-    // A standalone section loads a new document when the logo takes you home.
     const key = 'wechirok.identityUntil';
     const duration = 5000;
     identity.addEventListener('click', (event) => {
@@ -67,9 +66,7 @@ const { name, showNavigation } = Astro.props;
       if (!identity.dataset.section) {
         try {
           sessionStorage.setItem(key, String(Date.now() + duration));
-        } catch {
-          // Storage can be disabled.
-        }
+        } catch {}
       }
     });
     if (identity.dataset.section) {
@@ -77,9 +74,7 @@ const { name, showNavigation } = Astro.props;
         const remaining = Number(sessionStorage.getItem(key)) - Date.now();
         sessionStorage.removeItem(key);
         if (remaining > 0) hold(Math.min(remaining, duration));
-      } catch {
-        // Hover and clicks on this page still work without storage.
-      }
+      } catch {}
     }
   }
 </script>
@@ -87,7 +82,6 @@ const { name, showNavigation } = Astro.props;
 <style>
   .identity-slot {
     --size: 32px;
-    /* The W occupies x=4…36 in the 40-unit favicon. */
     --edge: calc(var(--size) / 10);
     flex: 0 1 132px;
     min-width: var(--size);
@@ -98,7 +92,6 @@ const { name, showNavigation } = Astro.props;
     align-items: center;
     width: var(--size);
     height: 44px;
-    border-radius: 8px;
     color: #1b0e0e;
     text-decoration: none;
   }
@@ -113,7 +106,6 @@ const { name, showNavigation } = Astro.props;
     flex: none;
     height: var(--size);
     overflow: clip;
-    border-radius: 7.2px;
     pointer-events: none;
     font: 600 clamp(14px, calc((100cqw - var(--size)) / 3.75), 23px) / 1
       var(--heading-font);
@@ -125,7 +117,6 @@ const { name, showNavigation } = Astro.props;
     z-index: 1;
     width: calc(var(--size) - var(--edge));
     height: var(--size);
-    border-radius: inherit;
     background: #ff5147;
   }
   svg {
@@ -134,14 +125,12 @@ const { name, showNavigation } = Astro.props;
     height: 100%;
     fill: currentColor;
   }
-  /* Slide the name and its background together behind the stationary W. */
   .tail {
     display: flex;
     align-items: center;
     height: 100%;
     padding-inline: calc(var(--size) - var(--edge)) var(--edge);
     background: #ff5147;
-    border-radius: inherit;
     pointer-events: auto;
     transform: perspective(500px)
       translate3d(calc(var(--size) - 100%), 0, 0.01px);

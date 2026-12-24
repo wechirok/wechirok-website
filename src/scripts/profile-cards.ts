@@ -15,17 +15,23 @@ function openCard(link: HTMLAnchorElement) {
 }
 
 for (const link of links) {
-  link.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'touch') openCard(link);
+  link.addEventListener('pointerenter', () => {
+    if (document.documentElement.hasAttribute('data-hover')) openCard(link);
   });
   link.addEventListener('pointerleave', () => {
-    if (active === link && document.activeElement !== link) closeCard();
+    if (active === link && !link.matches(':focus-visible')) closeCard();
   });
-  link.addEventListener('focus', () => openCard(link));
+  link.addEventListener('focus', () => {
+    if (link.matches(':focus-visible')) openCard(link);
+  });
   link.addEventListener('blur', () => {
-    if (active === link && !link.matches(':hover')) closeCard();
+    if (active === link) closeCard();
   });
 }
+
+document.addEventListener('pointerdown', () => {
+  if (!document.documentElement.hasAttribute('data-hover')) closeCard();
+});
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeCard();
