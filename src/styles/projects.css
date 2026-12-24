@@ -1,5 +1,4 @@
 #projects-panel {
-  --card-radius: 18px;
   --card-pad: clamp(18px, 2.5vw, 28px);
   max-width: none;
 }
@@ -18,7 +17,6 @@
 .translation-card {
   min-width: 0;
   position: relative;
-  border-radius: var(--card-radius);
   overflow-wrap: anywhere;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -34,27 +32,25 @@
     transform 720ms var(--control-ease),
     opacity 320ms ease-out;
 }
-@media (hover: hover) and (pointer: fine) {
-  /* Fade the finished shadow without recalculating the blur at every step. */
+@media (any-hover: hover) {
   :is(.project-card, .translation-card)::before {
     content: '';
     position: absolute;
     inset: -1px;
     pointer-events: none;
-    border-radius: inherit;
     box-shadow: 0 12px 38px var(--shadow);
     opacity: 0;
     transition: opacity var(--control-move);
   }
-  :is(.project-card, .translation-card):hover {
+  :where([data-hover]) :is(.project-card, .translation-card):hover {
     z-index: 1;
     border-color: color-mix(in srgb, var(--ink) 50%, var(--line));
   }
-  :is(.project-card, .translation-card):hover::before {
+  :where([data-hover]) :is(.project-card, .translation-card):hover::before {
     opacity: 1;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .project-card:hover .cover-logo {
+    :where([data-hover]) .project-card:hover .cover-logo {
       --logo-zoom: 1.04;
     }
   }
@@ -65,8 +61,6 @@
   grid-template: 'cover' auto 'heading' auto 'body' 1fr / minmax(0, 1fr);
 }
 
-/* Only the artwork clips. Download popovers and keyboard outlines extend
-   beyond the edge of a card. */
 :is(.project-card, .translation-card):focus-within {
   z-index: 1;
 }
@@ -80,8 +74,6 @@
   aspect-ratio: 2.3;
   contain: size;
   overflow: hidden;
-  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0
-    0;
   background-color: var(--raised);
 }
 
@@ -144,12 +136,10 @@
 
 .combat-states span {
   padding: 0.1em 0.55em;
-  border-radius: 0.3em;
   background: #151619e6;
   color: #fff;
 }
 
-/* Two editions of the same pack, on isometric and square paper. */
 .cover-cube {
   background-color: #462d36;
   background-image:
@@ -302,7 +292,6 @@
   padding-top: 18px;
 }
 
-/* Keep four actions in pairs when three would fit and leave one by itself. */
 @container (min-width: 19rem) and (max-width: 29.5rem) {
   .project-actions:has(> :nth-child(4):last-child) {
     display: grid;

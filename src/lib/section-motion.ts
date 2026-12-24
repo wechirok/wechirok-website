@@ -1,6 +1,5 @@
 import type { GestureAxis } from './section-gestures';
 
-// Each piece is animated once. In particular, never blur the entire project list.
 function visiblePieces(panel: HTMLElement, extras: HTMLElement[]) {
   const pieces = panel.matches('.welcome')
     ? panel.children
@@ -18,53 +17,9 @@ function frame(element: Element) {
   return { opacity, transform, filter };
 }
 
-// A scroll reset can move the grid by several screens. Only switch
-// coordinates while the grid is invisible. The lights fade independently.
-function moveBackdrop(
-  element: HTMLElement,
-  before: DOMRect,
-  opacity: number,
-  goingHome: boolean,
-) {
-  const after = element.getBoundingClientRect();
-  const shift = before.top - after.top;
-  const timing = { duration: 650, easing: 'ease-in-out' };
-  if (!shift) {
-    if (opacity === 1) return;
-    return element.animate(
-      [{ opacity }, { opacity: goingHome ? 0 : 1 }],
-      timing,
-    );
-  }
-  const pinned = { transform: `translateY(${shift}px)` };
-  if (goingHome || after.bottom <= 0) {
-    // On the way home CSS already fades both lights to zero.
-    return element.animate(
-      [
-        { ...pinned, opacity },
-        { ...pinned, opacity: goingHome ? opacity : 0 },
-      ],
-      timing,
-    );
-  }
-  if (before.bottom <= 0)
-    return element.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-  return element.animate(
-    [
-      { ...pinned, opacity },
-      { ...pinned, opacity: 0, offset: 0.5 },
-      { transform: 'none', opacity: 0, offset: 0.5 },
-      { transform: 'none', opacity: 1 },
-    ],
-    timing,
-  );
-}
-
 export function sectionMotion() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
-  const backdrop = document.querySelector<HTMLElement>('.section-backdrop');
-  let backdropMotion: Animation | undefined;
   const active = new Map<Element, Animation>();
   const leaving = new Set<HTMLElement>();
 
@@ -80,8 +35,6 @@ export function sectionMotion() {
     leaving.clear();
   };
   const settle = () => {
-    backdropMotion?.cancel();
-    backdropMotion = undefined;
     for (const animation of active.values()) animation.cancel();
     active.clear();
     release();
@@ -97,15 +50,9 @@ export function sectionMotion() {
     direction: number,
     axis: GestureAxis,
   ) {
-    // Reversing mid-flight starts at the displayed frame, including a partial fade.
     const interrupted = new Map<Element, Keyframe>();
     for (const element of active.keys())
       interrupted.set(element, frame(element));
-    const oldBackdrop = backdrop?.getBoundingClientRect();
-    const opacity =
-      backdropMotion && backdrop
-        ? Number(getComputedStyle(backdrop).opacity)
-        : 1;
     settle();
 
     const small = compact.matches;
@@ -121,7 +68,6 @@ export function sectionMotion() {
       rect: element.getBoundingClientRect(),
     }));
 
-    // Pin the old view before changing scroll position or document height.
     for (const { element, rect } of boxes) {
       leaving.add(element);
       element.inert = true;
@@ -132,15 +78,6 @@ export function sectionMotion() {
     }
     switchPage();
     const arriving = visiblePieces(next, incoming);
-
-    if (backdrop && oldBackdrop) {
-      backdropMotion = moveBackdrop(
-        backdrop,
-        oldBackdrop,
-        opacity,
-        next.matches('.welcome'),
-      );
-    }
 
     const play = (
       element: Element,
@@ -175,7 +112,6 @@ export function sectionMotion() {
       ),
     );
 
-    // Keep the welcome timing and let the longer section exits clear the title.
     const lead = leavingHome
       ? small
         ? 65
@@ -183,7 +119,6 @@ export function sectionMotion() {
       : Math.round(exitDuration * 0.4);
     const entry = arriving.map((el, i) => {
       const resume = interrupted.get(el);
-      // When the user changes direction, skip the initial wait for the old title.
       const delay = resume
         ? 0
         : (interrupted.size ? 0 : lead) + Math.min(i, 4) * (small ? 20 : 28);
@@ -197,7 +132,6 @@ export function sectionMotion() {
       });
     });
 
-    // A cancelled batch belongs to a previous navigation and must not hide its replacement.
     const finish = async (
       batch: ReturnType<typeof play>[],
       done?: () => void,

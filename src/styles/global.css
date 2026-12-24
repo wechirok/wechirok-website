@@ -15,8 +15,6 @@
   --interactive: #eae0de;
   --interactive-hover: #ff7065;
   --ink: #ff5147;
-  --horizon: #e321181e;
-  --grid: #f3aaa50d;
   --selection: #ff6156;
   --selection-foreground: #180e0e;
   --shadow: #07030455;
@@ -42,8 +40,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* A nonzero depth keeps small movements between device pixels in Firefox.
-   Keep the same transform list at both ends, including on hover reversal. */
 @media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   :root {
     --motion-plane: perspective(1000px) translateZ(0.01px);
@@ -64,8 +60,6 @@
   --interactive: #443534;
   --interactive-hover: #a81713;
   --ink: #c01c16;
-  --horizon: #ff44351c;
-  --grid: #94221b14;
   --selection: #ffb8b2;
   --selection-foreground: #330f0d;
   --shadow: #571b1714;
@@ -79,7 +73,6 @@ body {
   position: relative;
   isolation: isolate;
   margin: 0;
-  /* Popovers are measured before their final, viewport-aware offset is set. */
   overflow-x: clip;
   min-width: min(280px, 100%);
   min-height: 100vh;
@@ -106,7 +99,7 @@ a {
   text-decoration-thickness: 1px;
 }
 
-a:hover {
+:where([data-hover]) a:hover {
   color: var(--interactive-hover);
 }
 
@@ -117,6 +110,7 @@ input {
 
 button {
   cursor: pointer;
+  border-radius: 0;
 }
 
 .icon {
@@ -124,6 +118,16 @@ button {
   width: var(--icon-size, 22px);
   height: var(--icon-size, 22px);
   flex-shrink: 0;
+}
+
+.icon:not(.icon--brand) {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.icon:not(.icon--brand) rect {
+  rx: 0;
+  ry: 0;
 }
 
 .with-icon {
@@ -192,7 +196,6 @@ main:focus {
   padding-inline: 16px 10px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
   box-shadow: 0 6px 20px var(--shadow);
 }
 
@@ -221,7 +224,6 @@ main:focus {
   pointer-events: auto;
 }
 
-/* Reserve the header while the navigation and preference controls start up. */
 @media (scripting: enabled) {
   .preferences-bar[hidden],
   .preferences-controls[hidden] {
@@ -246,7 +248,6 @@ main:focus {
   min-height: 44px;
   padding: 10px;
   border: 0;
-  border-radius: 9px;
   color: var(--muted);
   transition:
     background-color var(--control-fade),
@@ -263,7 +264,7 @@ main:focus {
   }
 }
 
-.preference-button:hover {
+:where([data-hover]) .preference-button:hover {
   background: var(--raised);
   color: var(--accent);
 }
@@ -295,7 +296,6 @@ main:focus {
   width: 220px;
   max-width: calc(100vw - 36px);
   padding: 6px;
-  border-radius: 12px;
   color: var(--foreground);
 }
 
@@ -307,7 +307,6 @@ main:focus {
   min-height: 44px;
   padding: 9px 12px;
   border: 0;
-  border-radius: 7px;
   background: transparent;
   color: inherit;
   text-align: left;
@@ -315,7 +314,7 @@ main:focus {
   transition: background-color var(--control-fade);
 }
 
-.language-menu button:hover,
+:where([data-hover]) .language-menu button:hover,
 .language-menu button[aria-checked='true'] {
   background: color-mix(in srgb, var(--foreground) 9%, transparent);
 }
@@ -392,7 +391,6 @@ main:focus {
   width: 48px;
   height: 48px;
   border: 1px solid var(--control-border);
-  border-radius: 50%;
   background: var(--background);
   transition:
     color var(--control-fade),
@@ -402,10 +400,10 @@ main:focus {
   transform: var(--motion-plane) translateY(0);
   transition: transform var(--control-move);
 }
-.explore:hover .icon {
+:where([data-hover]) .explore:hover .icon {
   transform: var(--motion-plane) translateY(3px);
 }
-.explore:hover {
+:where([data-hover]) .explore:hover {
   border-color: var(--ink);
   color: var(--ink);
 }
@@ -441,7 +439,7 @@ main:focus {
   transition: color var(--control-fade);
 }
 
-.home-button:hover {
+:where([data-hover]) .home-button:hover {
   color: var(--accent);
 }
 
@@ -477,7 +475,6 @@ main:focus {
   flex-shrink: 0;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 9px;
   color: var(--muted);
   font-size: 16px;
   line-height: 1.3;
@@ -503,7 +500,6 @@ main:focus {
   bottom: 3px;
   left: 41px;
   height: 2px;
-  border-radius: 2px;
   background: var(--ink);
   opacity: 0;
   transform: var(--motion-plane) scaleX(0.45);
@@ -513,16 +509,17 @@ main:focus {
     transform var(--control-move);
 }
 
-.navigation-button:is(:hover, :focus-visible, [aria-current='page']) {
+:where([data-hover]) .navigation-button:hover,
+.navigation-button:is(:focus-visible, [aria-current='page']) {
   color: var(--accent);
+
+  &::after {
+    opacity: 0.8;
+    transform: var(--motion-plane) scaleX(1);
+  }
 }
 
-.navigation-button:is(:hover, :focus-visible, [aria-current='page'])::after {
-  opacity: 0.8;
-  transform: var(--motion-plane) scaleX(1);
-}
-
-.navigation-button:is(:hover, :focus-visible, [data-entry-active]) {
+.navigation-button:is(:focus-visible, [data-entry-active]) {
   transform: var(--motion-plane) scale(1.018);
 }
 
@@ -531,13 +528,11 @@ main:focus {
   transform: var(--motion-plane) translateY(var(--button-y, 0px))
     scale(var(--button-scale, 1));
 }
-/* Keep the original bottom edge under the pointer as the button rises. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.preference-button, .project-action):hover::after {
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-hover]) .project-action:hover::after {
     content: '';
     position: absolute;
     inset: -1px -1px calc(-1px - var(--lift));
-    border-radius: inherit;
   }
 }
 
@@ -549,7 +544,6 @@ main:focus {
   width: max-content;
   max-width: min(260px, calc(100vw - 36px));
   padding: 7px 11px;
-  border-radius: 9px;
   color: var(--accent);
   font-size: 16px;
   line-height: 1.3;
@@ -564,6 +558,16 @@ main:focus {
     visibility 210ms;
 }
 
+:where([data-hover]) .tooltip-trigger:hover,
+.tooltip-trigger:focus-visible {
+  z-index: 1;
+}
+
+.tooltip-trigger:focus-visible {
+  --button-y: calc(-1 * var(--lift));
+}
+
+:where([data-hover]) .tooltip-trigger:hover > .tooltip-label,
 .tooltip-trigger:focus-visible > .tooltip-label {
   opacity: 1;
   visibility: visible;
@@ -582,29 +586,15 @@ main:focus {
   color: var(--muted);
 }
 
-.tooltip-trigger:focus-visible {
-  z-index: 1;
-  --button-y: calc(-1 * var(--lift));
-}
-
-@media (hover: hover) {
-  .tooltip-trigger:hover {
-    z-index: 1;
-    --button-y: calc(-1 * var(--lift));
-  }
-
-  .tooltip-trigger:where(:not([aria-expanded='true'])):hover > .tooltip-label {
-    transition-delay: 55ms;
-    opacity: 1;
-    visibility: visible;
-    transform: var(--motion-plane) translateY(0);
-  }
+:where([data-hover]) .tooltip-trigger:hover > .tooltip-label {
+  transition-delay: 55ms;
 }
 
 [data-language-toggle][aria-expanded='true'] > .tooltip-label,
 [data-navigation-toggle][aria-expanded='true'] > .tooltip-label {
   opacity: 0;
   visibility: hidden;
+  transition-delay: 0s;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -695,7 +685,6 @@ main:focus {
 }
 .text-row {
   padding: clamp(22px, 3vw, 40px);
-  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
 }
@@ -762,7 +751,6 @@ main:focus {
   gap: 8px;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 9px;
   color: var(--interactive);
   font-size: 16px;
   line-height: 1.25;
@@ -773,7 +761,7 @@ main:focus {
     transform var(--button-move, var(--control-move));
 }
 
-.project-action:hover {
+:where([data-hover]) .project-action:hover {
   border-color: var(--ink);
   color: var(--interactive-hover);
   --button-y: calc(-1 * var(--lift));
@@ -917,7 +905,6 @@ main:focus {
   width: 100%;
   min-height: 44px;
   aspect-ratio: 1;
-  border-radius: 12px;
   color: var(--interactive);
   text-decoration: none;
   transition: color var(--control-fade);
@@ -942,7 +929,6 @@ main:focus {
   width: 280px;
   max-width: min(100cqw, 100vw - 36px);
   padding: 16px 18px;
-  border-radius: 12px;
   color: var(--foreground);
   text-align: left;
   visibility: hidden;
@@ -998,7 +984,7 @@ main:focus {
   text-decoration: none;
 }
 
-.back-link:hover {
+:where([data-hover]) .back-link:hover {
   color: var(--interactive-hover);
 }
 
@@ -1125,7 +1111,6 @@ main:focus {
     padding: 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: 14px;
     background: var(--surface);
     border: 1px solid var(--line);
     box-shadow: 0 18px 50px var(--shadow);
@@ -1141,7 +1126,8 @@ main:focus {
     display: none;
   }
 
-  .navigation-button:is(:hover, :focus-visible, [aria-current='page']) {
+  :where([data-hover]) .navigation-button:hover,
+  .navigation-button:is(:focus-visible, [aria-current='page']) {
     background: color-mix(in srgb, var(--foreground) 7%, transparent);
   }
 }
@@ -1177,7 +1163,6 @@ main:focus {
   .preferences-bar {
     gap: 0;
     padding-inline: 10px 4px;
-    border-radius: 15px;
   }
   .preferences-controls {
     gap: 0;
@@ -1206,7 +1191,6 @@ main:focus {
     gap: clamp(3px, 1.65vw, 10px);
   }
   .profile-link {
-    border-radius: 9px;
     min-height: 42px;
   }
   .welcome {
@@ -1322,7 +1306,6 @@ main:focus {
   }
 }
 
-/* Let the browser drive the entrance. Already visible cards stay put. */
 @supports (animation-timeline: view()) {
   @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
     :is(.project-card, .translation-card, .text-row):not(:focus-within) {
@@ -1351,11 +1334,8 @@ main:focus {
     scroll-behavior: auto !important;
   }
 
-  .explore:hover .icon,
-  .tooltip-trigger:hover,
-  .tooltip-trigger:focus-visible,
-  .navigation-button:is(:hover, :focus-visible, [data-entry-active]),
-  .project-action:hover {
-    transform: none;
+  .explore .icon,
+  :is(.preference-button, .project-action, .navigation-button) {
+    transform: none !important;
   }
 }
