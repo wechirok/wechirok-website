@@ -198,6 +198,9 @@ h1 {
   width: min(100% - var(--gutter) * 2, 1320px);
   margin-inline: auto;
 }
+.page-content {
+  display: contents;
+}
 main {
   flex: 1;
 }
@@ -252,17 +255,25 @@ main:focus {
     visibility: hidden;
   }
 
-  @media (max-width: 760px), (pointer: coarse) {
+  @media screen and (max-width: 760px), screen and (pointer: coarse) {
     :root {
-      overflow-x: clip;
+      overflow: clip;
+      scrollbar-gutter: auto;
     }
 
-    body {
+    .page-content {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden auto;
+      scrollbar-gutter: stable;
       padding-top: calc(var(--header-offset) + var(--header));
+      scroll-padding-top: calc(var(--header-offset) + var(--header));
     }
 
     .preferences-bar {
-      position: fixed;
+      position: absolute;
       inset-inline: 0;
       margin-top: 0;
     }

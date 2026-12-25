@@ -52,7 +52,6 @@ export class WheelGesture {
     this.direction = direction;
     if (busy) this.consumed = true;
     if (this.consumed) return { consume: true, direction: null };
-    // A gesture that started inside the content must finish scrolling it first.
     if (!this.eligible || !canNavigate) {
       this.eligible = false;
       return { consume: false, direction: null };
@@ -65,25 +64,20 @@ export class WheelGesture {
 }
 
 interface GestureNavigation {
+  scrollContainer: () => Element;
   section: () => string;
   busy: () => boolean;
   canNavigate: (direction: GestureDirection) => boolean;
   navigate: (direction: GestureDirection, axis: GestureAxis) => void;
 }
 
-export function attachSectionGestures(
-  root: HTMLElement,
-  navigation: GestureNavigation,
-) {
+export function attachSectionGestures(navigation: GestureNavigation) {
   const wheel = new WheelGesture();
-  const touchSurface = root.ownerDocument?.defaultView ?? window;
-  const boundary = (direction: GestureDirection) => {
-    const page = document.scrollingElement;
-    if (!page) return false;
-    const limit = Math.max(0, page.scrollHeight - window.innerHeight);
+  const boundary = (page: Element, direction: GestureDirection) => {
+    const limit = page.scrollHeight - page.clientHeight;
     return direction < 0 ? page.scrollTop <= 3 : page.scrollTop >= limit - 3;
   };
-  const ignored = (target: EventTarget | null, measureScroll = true) => {
+  const ignored = (target: EventTarget | null, page?: Element) => {
     if (
       document.querySelector(
         '[data-language-toggle][aria-expanded="true"], [data-navigation-toggle][aria-expanded="true"]',
@@ -98,13 +92,12 @@ export function attachSectionGestures(
       )
     )
       return true;
-    if (!measureScroll) return false;
+    if (!page) return false;
     for (
       let element: Element | null = target;
-      element && element !== document.body;
+      element && element !== page && element !== document.body;
       element = element.parentElement
     ) {
-      if (element === document.documentElement) break;
       const style = getComputedStyle(element);
       if (
         (/(auto|scroll)/.test(style.overflowY) &&
@@ -120,6 +113,7 @@ export function attachSectionGestures(
   window.addEventListener(
     'wheel',
     (event) => {
+      const page = navigation.scrollContainer();
       if (
         event.defaultPrevented ||
         event.ctrlKey ||
@@ -127,14 +121,12 @@ export function attachSectionGestures(
         event.altKey ||
         event.shiftKey ||
         Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
-        ignored(event.target)
+        ignored(event.target, page)
       ) {
         wheel.reset();
         return;
       }
       if (navigation.busy()) {
-        // Momentum only needs its direction while the current transition runs.
-        // Avoid measuring the document on every wheel event during animation.
         const decision = wheel.update(
           event.deltaY,
           performance.now(),
@@ -150,13 +142,13 @@ export function attachSectionGestures(
         event.deltaY,
         event.deltaMode,
         lineHeight,
-        window.innerHeight,
+        page.clientHeight,
       );
       const direction = Math.sign(delta) as GestureDirection;
       const decision = wheel.update(
         delta,
         performance.now(),
-        boundary(direction) && navigation.canNavigate(direction),
+        boundary(page, direction) && navigation.canNavigate(direction),
         false,
       );
       if (decision.consume && event.cancelable) event.preventDefault();
@@ -176,20 +168,22 @@ export function attachSectionGestures(
     next: boolean;
     claimed: boolean;
     stationary: boolean;
+    page: Element;
     scrollTop: number;
   } | null = null;
 
-  touchSurface.addEventListener(
+  window.addEventListener(
     'touchstart',
     (event) => {
       touch = null;
       wheel.reset();
       const point = event.touches[0];
+      const page = navigation.scrollContainer();
       if (
         event.touches.length !== 1 ||
         !point ||
         navigation.busy() ||
-        ignored(event.target)
+        ignored(event.target, page)
       )
         return;
       touch = {
@@ -198,18 +192,17 @@ export function attachSectionGestures(
         y: point.clientY,
         time: performance.now(),
         section: navigation.section(),
-        previous: boundary(-1),
-        next: boundary(1),
+        previous: boundary(page, -1),
+        next: boundary(page, 1),
         claimed: false,
-        stationary:
-          (document.scrollingElement?.scrollHeight ?? 0) <=
-          window.innerHeight + 3,
-        scrollTop: document.scrollingElement?.scrollTop ?? 0,
+        stationary: page.scrollHeight <= page.clientHeight + 3,
+        page,
+        scrollTop: page.scrollTop,
       };
     },
     { passive: true },
   );
-  touchSurface.addEventListener(
+  window.addEventListener(
     'touchmove',
     (event) => {
       if (!touch) return;
@@ -219,7 +212,7 @@ export function attachSectionGestures(
       if (
         event.touches.length !== 1 ||
         !point ||
-        ignored(event.target, false) ||
+        ignored(event.target) ||
         navigation.busy() ||
         navigation.section() !== touch.section ||
         performance.now() - touch.time > 800
@@ -242,8 +235,6 @@ export function attachSectionGestures(
         return;
       }
       if (!event.cancelable) {
-        // A short page has no native scroll to compete with. Some mobile
-        // browsers still mark its move events noncancelable.
         if (!touch.stationary) touch = null;
         return;
       }
@@ -252,7 +243,7 @@ export function attachSectionGestures(
     },
     { passive: false },
   );
-  touchSurface.addEventListener(
+  window.addEventListener(
     'touchend',
     (event) => {
       const gesture = touch;
@@ -263,13 +254,10 @@ export function attachSectionGestures(
         event.touches.length ||
         navigation.busy() ||
         navigation.section() !== gesture.section ||
-        ignored(event.target, false) ||
+        ignored(event.target) ||
         (gesture.stationary &&
-          (Math.abs(
-            (document.scrollingElement?.scrollTop ?? 0) - gesture.scrollTop,
-          ) > 3 ||
-            (document.scrollingElement?.scrollHeight ?? 0) >
-              window.innerHeight + 3)) ||
+          (Math.abs(gesture.page.scrollTop - gesture.scrollTop) > 3 ||
+            gesture.page.scrollHeight > gesture.page.clientHeight + 3)) ||
         performance.now() - gesture.time > 800
       )
         return;
@@ -294,7 +282,7 @@ export function attachSectionGestures(
     },
     { passive: false },
   );
-  touchSurface.addEventListener(
+  window.addEventListener(
     'touchcancel',
     () => {
       touch = null;

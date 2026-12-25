@@ -20,14 +20,26 @@ const root = document.querySelector<HTMLElement>('[data-personal-space]');
 const stage = root?.querySelector<HTMLElement>('[data-space-stage]');
 const homeButton = root?.querySelector<HTMLAnchorElement>('[data-home]');
 const footer = document.querySelector<HTMLElement>('.site-footer');
+const content = document.querySelector<HTMLElement>('.page-content');
 
-// Keep the native #main fallback when scripting is disabled.
+function scrollContainer() {
+  return content?.clientHeight ? content : document.documentElement;
+}
+
+function scrollToEdge(edge: 'top' | 'bottom') {
+  const page = scrollContainer();
+  page.scrollTo({
+    top: edge === 'bottom' ? page.scrollHeight : 0,
+    behavior: 'instant',
+  });
+}
+
 document.querySelector('.skip-link')?.addEventListener('click', (event) => {
   const main = document.getElementById('main');
   if (!main) return;
   event.preventDefault();
   main.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  scrollToEdge('top');
 });
 
 if (root && stage && homeButton) {
@@ -65,7 +77,6 @@ if (root && stage && homeButton) {
   markCurrent();
   const sectionOrder = Array.from(panels.keys());
 
-  // Use the existing images so the browser selects the right srcset once.
   const startProjectRow = (edge: 'top' | 'bottom') => {
     const panel = panels.get('projects');
     if (!panel) return;
@@ -115,7 +126,6 @@ if (root && stage && homeButton) {
       current = name;
       if (name === 'home') {
         delete document.documentElement.dataset.page;
-        // The longer welcome animation belongs to the initial visit only.
         next.setAttribute('data-returning', '');
       } else {
         document.documentElement.dataset.page = name;
@@ -124,10 +134,7 @@ if (root && stage && homeButton) {
       updatePageMetadata();
       if (focus) {
         next.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-        window.scrollTo({
-          top: scroll === 'bottom' ? document.documentElement.scrollHeight : 0,
-          behavior: 'instant',
-        });
+        scrollToEdge(scroll);
       }
     };
     if (animate && motion.enabled()) {
@@ -158,7 +165,8 @@ if (root && stage && homeButton) {
     syncAddress(getLocale(), name);
     show(name, options);
   };
-  attachSectionGestures(root, {
+  attachSectionGestures({
+    scrollContainer,
     section: () => current,
     busy: motion.busy,
     canNavigate: (direction) =>
