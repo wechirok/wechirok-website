@@ -8,6 +8,7 @@ import {
 } from '../lib/project-downloads';
 
 interface Counter {
+  button: HTMLAnchorElement;
   element: HTMLElement;
   provider: DownloadProvider;
   id: string;
@@ -26,13 +27,15 @@ const counters: Counter[] = Array.from(
   const provider = element.dataset.downloadProvider;
   const id = element.dataset.downloadId;
   if ((provider !== 'modrinth' && provider !== 'curseforge') || !id) return [];
+  const button = element.closest<HTMLAnchorElement>('.project-action');
   const count = element.querySelector<HTMLElement>('[data-download-count]');
-  const exact = element.parentElement?.querySelector<HTMLElement>(
+  const exact = button?.querySelector<HTMLElement>(
     '[data-download-tooltip-count]',
   );
-  if (!count || !exact) return [];
+  if (!button || !count || !exact) return [];
   return [
     {
+      button,
       element,
       provider,
       id,
@@ -104,7 +107,7 @@ function render(counter: Counter, useMotion = false) {
       : counter.total === undefined
         ? `${copy.downloads}: ${copy.unavailable}`
         : description;
-  const status = counter.element.parentElement?.querySelector<HTMLElement>(
+  const status = counter.button.querySelector<HTMLElement>(
     '[data-download-tooltip-status]',
   );
   if (status) {
@@ -140,7 +143,6 @@ async function load(counter: Counter) {
     counter.stale = false;
     counter.nextRefresh = Date.now() + DOWNLOAD_REFRESH_INTERVAL;
   } catch {
-    // Preserve the last successful total, or show unavailable instead of a fake zero.
     counter.stale = true;
     counter.nextRefresh = Date.now() + 60_000;
   } finally {
@@ -161,7 +163,6 @@ async function drain() {
         continue;
       }
       if (counter.provider === 'curseforge') {
-        // Respect CFWidget's request guidance, including on fast connections.
         const delay = Math.max(0, 500 - (Date.now() - lastCurseForgeRequest));
         if (delay)
           await new Promise((resolve) => window.setTimeout(resolve, delay));
@@ -190,22 +191,16 @@ function refresh() {
 }
 
 if (counters.length) {
-  // Build the digit reels only for visible counters, including queued ones.
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      const counter = counters.find(
-        (item) => item.element.parentElement === entry.target,
-      );
+      const counter = counters.find((item) => item.button === entry.target);
       if (!counter) continue;
       counter.visible = entry.isIntersecting;
       if (counter.visible) render(counter);
     }
     refresh();
   });
-  for (const counter of counters) {
-    const button = counter.element.parentElement;
-    if (button) observer.observe(button);
-  }
+  for (const counter of counters) observer.observe(counter.button);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);
