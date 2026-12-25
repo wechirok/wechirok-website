@@ -36,51 +36,57 @@ const icons = {
       target="_blank"
       rel="noopener"
     >
-      <Icon
-        name={icons[link.platform]}
-        brand={link.platform !== 'website' && link.platform !== 'wiki'}
-      />
-      <span
-        class:list={{
-          'visually-hidden':
-            link.platform === 'Modrinth' || link.platform === 'CurseForge',
-        }}
-        data-i18n={
-          link.platform === 'repository' ||
+      <span class="project-action-content">
+        <Icon
+          name={icons[link.platform]}
+          brand={link.platform !== 'website' && link.platform !== 'wiki'}
+        />
+        <span
+          class:list={{
+            'visually-hidden':
+              link.platform === 'Modrinth' || link.platform === 'CurseForge',
+          }}
+          data-i18n={
+            link.platform === 'repository' ||
+            link.platform === 'website' ||
+            link.platform === 'wiki'
+              ? `projectActions.${link.platform}`
+              : undefined
+          }
+        >
+          {link.platform === 'repository' ||
           link.platform === 'website' ||
           link.platform === 'wiki'
-            ? `projectActions.${link.platform}`
-            : undefined
-        }
-      >
-        {link.platform === 'repository' ||
-        link.platform === 'website' ||
-        link.platform === 'wiki'
-          ? projectActions[link.platform]
-          : link.platform}
-      </span>
-      {link.downloads && (
-        <span
-          class="project-downloads"
-          data-download-provider={link.downloads.provider}
-          data-download-id={link.downloads.id}
-          aria-busy="true"
-        >
-          <span class="download-symbol">
-            <Icon name="arrow-right" />
-          </span>
-          <span class="download-number" data-download-count aria-hidden="true">
-            ······
-          </span>
-          <span
-            class="visually-hidden"
-            data-download-label
-            data-i18n="projectActions.loading"
-          >
-            {projectActions.loading}
-          </span>
+            ? projectActions[link.platform]
+            : link.platform}
         </span>
-      )}
+        {link.downloads && (
+          <span
+            class="project-downloads"
+            data-download-provider={link.downloads.provider}
+            data-download-id={link.downloads.id}
+            aria-busy="true"
+          >
+            <span class="download-symbol">
+              <Icon name="arrow-right" />
+            </span>
+            <span
+              class="download-number"
+              data-download-count
+              aria-hidden="true"
+            >
+              ······
+            </span>
+            <span
+              class="visually-hidden"
+              data-download-label
+              data-i18n="projectActions.loading"
+            >
+              {projectActions.loading}
+            </span>
+          </span>
+        )}
+      </span>
       {(link.platform === 'Modrinth' || link.platform === 'CurseForge') && (
         <Tooltip>
           {link.platform}

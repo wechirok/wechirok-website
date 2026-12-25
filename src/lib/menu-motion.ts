@@ -1,5 +1,3 @@
-// Track both subsets explicitly. A mixed-script check can report the Latin
-// face as ready while the Cyrillic file is still in flight.
 let menuFontsReady = !document.fonts;
 if (document.fonts) {
   const load = (sample: string) =>
@@ -14,13 +12,10 @@ if (document.fonts) {
   );
 }
 
-// Reversing the same animation keeps fast open/close sequences continuous.
 export function menuMotion(element: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let movement: Animation | undefined;
   let visible = !element.hidden;
-  // Keep the two small, absolutely positioned menus laid out between opens.
-  // The initial hidden attribute still works before scripts take over.
   settle();
   element.hidden = false;
 
@@ -45,7 +40,6 @@ export function menuMotion(element: HTMLElement) {
     if (show === visible) return;
     visible = show;
     element.inert = !show;
-    // Keep an early tap on a slow connection from swapping fonts mid-slide.
     if (show && !movement && !menuFontsReady) {
       element.style.fontFamily = 'sans-serif';
     }
@@ -58,18 +52,12 @@ export function menuMotion(element: HTMLElement) {
       movement.reverse();
       return;
     }
-    movement = element.animate(
-      [
-        { opacity: 0, transform: 'translateY(-8px)' },
-        { opacity: 1, transform: 'translateY(0)' },
-      ],
-      {
-        duration: show ? 300 : 220,
-        easing: 'cubic-bezier(0.3, 0.1, 0.25, 1)',
-        fill: 'both',
-        direction: show ? 'normal' : 'reverse',
-      },
-    );
+    movement = element.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: show ? 300 : 220,
+      easing: 'cubic-bezier(0.3, 0.1, 0.25, 1)',
+      fill: 'both',
+      direction: show ? 'normal' : 'reverse',
+    });
     movement.onfinish = () => settle();
   }
 

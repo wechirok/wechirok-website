@@ -25,7 +25,12 @@ interface Props {
 }
 
 const covers = {
-  Nekogenix: { image: nekogenix, frame: 'scene', logo: nekogenixLogo },
+  Nekogenix: {
+    image: nekogenix,
+    frame: 'scene',
+    logo: nekogenixLogo,
+    sizes: '(min-width: 1500px) 230px, (min-width: 760px) 16vw, 33vw',
+  },
   'Renice Shot': { image: shot, frame: 'scene', logo: shotLogo },
   'Better Selective Combat': {
     image: combat,
@@ -41,7 +46,11 @@ const covers = {
     frame: 'server',
     background: creativeBackground,
   },
-  'SCP: SL server': { image: facility, frame: 'plan' },
+  'SCP: SL server': {
+    image: facility,
+    frame: 'plan',
+    sizes: '(min-width: 1500px) 326px, (min-width: 760px) 23vw, 46vw',
+  },
   'Bizarre Machinery': {
     image: machinery,
     frame: 'machinery',
@@ -53,6 +62,7 @@ const covers = {
     image: ImageMetadata;
     frame: string;
     logo?: ImageMetadata;
+    sizes?: string;
     background?: ImageMetadata;
   }
 >;
@@ -61,7 +71,15 @@ const { name } = Astro.props;
 const isCombatComparison = name === 'Better Selective Combat';
 const cover = covers[name];
 const { image, frame } = cover;
-const logo = 'logo' in cover ? cover.logo : undefined;
+const logo = 'logo' in cover ? cover.logo : image;
+const logoClasses = [
+  'cover-logo',
+  {
+    'cover-logo-centered': name === 'Renice Shot',
+    'cover-logo-combat': isCombatComparison,
+    'server-wordmark': frame === 'plan',
+  },
+];
 const firstOnPage =
   Astro.params.path?.split('/').at(-1) === 'projects' &&
   name === projects[0].name;
@@ -88,7 +106,7 @@ const firstOnPage =
       decoding="async"
     />
   )}
-  {frame === 'scene' ? (
+  {frame === 'scene' && (
     <Image
       class="cover-screenshot"
       src={image}
@@ -99,16 +117,6 @@ const firstOnPage =
       fetchpriority={firstOnPage ? 'high' : undefined}
       decoding="async"
     />
-  ) : (
-    <img
-      class:list={['cover-logo', { 'server-wordmark': frame === 'plan' }]}
-      src={image.src}
-      width={image.width}
-      height={image.height}
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
   )}
   {isCombatComparison && (
     <div class="combat-states" aria-hidden="true">
@@ -116,27 +124,34 @@ const firstOnPage =
       <span data-i18n="combatComparison.off">{combatComparison.off}</span>
     </div>
   )}
-  {logo && (
-    <img
-      class:list={[
-        'cover-logo',
-        {
-          'cover-logo-centered': name === 'Renice Shot',
-          'cover-logo-combat': isCombatComparison,
-        },
-      ]}
-      src={logo.src}
-      width={logo.width}
-      height={logo.height}
-      alt=""
-      loading={firstOnPage ? 'eager' : 'lazy'}
-      decoding="async"
-    />
-  )}
+  <span
+    class:list={logoClasses}
+    style={{ aspectRatio: `${logo.width} / ${logo.height}` }}
+  >
+    {'sizes' in cover ? (
+      <Image
+        src={logo}
+        widths={[128, 192, 256, 384, 512, 768, logo.width]}
+        sizes={cover.sizes}
+        quality={95}
+        alt=""
+        loading={firstOnPage ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    ) : (
+      <img
+        src={logo.src}
+        width={logo.width}
+        height={logo.height}
+        alt=""
+        loading={firstOnPage ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )}
+  </span>
 </div>
 
 <script>
-  // Wait for the artwork and its logo together without waking offscreen images.
   async function revealCover(cover: HTMLElement) {
     const images = Array.from(cover.querySelectorAll('img'));
     if (images.every((image) => image.complete)) return;

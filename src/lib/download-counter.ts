@@ -7,7 +7,6 @@ interface Digit {
   end: number;
 }
 
-// Both the compact badge and its exact tooltip use the same clock and digit phases.
 export class DownloadCounter {
   private digits: Digit[] = [];
   private started = 0;
@@ -58,7 +57,6 @@ export class DownloadCounter {
       else this.element.textContent = '…';
       return;
     }
-    // Restore the reels if reduced motion was switched off while loading.
     if (this.mode === 'loading' && !this.element.firstElementChild)
       this.create('000000');
     const elapsed = Math.max(0, now - this.started);
@@ -83,7 +81,7 @@ export class DownloadCounter {
       if (digit.current.textContent !== current)
         digit.current.textContent = current;
       if (digit.next.textContent !== next) digit.next.textContent = next;
-      digit.track.style.transform = `translateY(${-(position - whole) * 1.25}em)`;
+      digit.track.style.transform = `var(--motion-plane) translateY(${-(position - whole) * 1.25}em)`;
     });
   }
 

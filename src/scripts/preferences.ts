@@ -16,13 +16,22 @@ function readPreference(key: string) {
 function rememberPreference(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
-  } catch {
-    // Switching still works when browser storage is unavailable.
-  }
+  } catch {}
 }
 
+let themeFrame = 0;
+
 function setTheme(theme: 'dark' | 'light') {
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+  root.dataset.themeSwitching = '';
+  root.dataset.theme = theme;
+  cancelAnimationFrame(themeFrame);
+  themeFrame = requestAnimationFrame(() => {
+    themeFrame = requestAnimationFrame(() => {
+      delete root.dataset.themeSwitching;
+    });
+  });
+
   const favicon = document.querySelector<HTMLLinkElement>(
     '[data-theme-favicon]',
   );
@@ -79,7 +88,6 @@ if (preferences) {
     if (locale !== getLocale()) setLocale(locale);
     syncAddress(locale);
   };
-  // Astro already rendered the requested locale for explicit language URLs.
   refreshLocale();
   window.addEventListener('popstate', () => {
     addressChoice = routeLocale(location.pathname.slice(withBase().length));
@@ -92,7 +100,9 @@ if (preferences) {
       refreshLocale();
     }
   });
-  setTheme(readPreference('wechirok.theme') === 'light' ? 'light' : 'dark');
+  let themeChoice: 'dark' | 'light' =
+    readPreference('wechirok.theme') === 'light' ? 'light' : 'dark';
+  setTheme(themeChoice);
   preferences.hidden = false;
   preferences.closest('header')?.removeAttribute('hidden');
 
@@ -120,14 +130,11 @@ if (preferences) {
     const openMenu = (
       index = items.findIndex((item) => item.dataset.locale === getLocale()),
     ) => {
-      // Start the alternate heading subset before the visitor selects a language.
       if (canPreload()) {
         const sample = ['ru', 'uk'].includes(getLocale()) ? 'A' : 'Я';
         void document.fonts
           ?.load('450 1em "Source Serif 4"', sample)
-          .catch(() => {
-            // A failed font request must not interrupt language selection.
-          });
+          .catch(() => {});
       }
       setMenuOpen(true);
       items[Math.max(0, index)]?.focus({ preventScroll: true });
@@ -200,10 +207,22 @@ if (preferences) {
       rememberPreference(languageKey, locale);
       closeLanguageMenu?.(true);
     }
-    const theme = button.dataset.themeChoice ?? button.dataset.themeToggle;
-    if (theme === 'dark' || theme === 'light') {
-      setTheme(theme);
-      rememberPreference('wechirok.theme', theme);
+    const theme = button.hasAttribute('data-theme-toggle')
+      ? themeChoice === 'dark'
+        ? 'light'
+        : 'dark'
+      : button.dataset.themeChoice;
+    if (theme !== 'dark' && theme !== 'light') return;
+    if (theme === themeChoice) return;
+    themeChoice = theme;
+    rememberPreference('wechirok.theme', theme);
+    if (
+      document.startViewTransition &&
+      matchMedia('(prefers-reduced-motion: no-preference)').matches
+    ) {
+      document.startViewTransition(() => setTheme(themeChoice));
+    } else {
+      setTheme(themeChoice);
     }
   });
 }

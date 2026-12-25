@@ -103,6 +103,7 @@ const { name, showNavigation } = Astro.props;
   }
   .badge {
     position: relative;
+    transform: translate(0);
     flex: none;
     height: var(--size);
     overflow: clip;
@@ -132,8 +133,7 @@ const { name, showNavigation } = Astro.props;
     padding-inline: calc(var(--size) - var(--edge)) var(--edge);
     background: #ff5147;
     pointer-events: auto;
-    transform: perspective(500px)
-      translate3d(calc(var(--size) - 100%), 0, 0.01px);
+    transform: var(--motion-plane) translateX(calc(var(--size) - 100%));
     transition: transform var(--flight);
   }
   .tail span {
@@ -145,7 +145,7 @@ const { name, showNavigation } = Astro.props;
       --flight: 310ms cubic-bezier(0.19, 0.8, 0.25, 1);
     }
     .tail {
-      transform: perspective(500px) translate3d(0, 0, 0.01px);
+      transform: var(--motion-plane) translateX(0);
     }
     .tail span {
       opacity: 1;

@@ -1,5 +1,11 @@
 @import './fonts.css';
 
+@property --control-shift {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   color-scheme: dark;
   scrollbar-gutter: stable;
@@ -21,7 +27,8 @@
   --ease: cubic-bezier(0.2, 0.72, 0.2, 1);
   --control-ease: cubic-bezier(0.27, 0.18, 0.38, 1);
   --control-move: 310ms var(--control-ease);
-  --control-fade: 250ms ease;
+  --fade-duration: 250ms;
+  --control-fade: var(--fade-duration) ease;
   --motion-plane: translate(0);
   --header: 60px;
   --header-offset: 12px;
@@ -40,7 +47,21 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+:root[data-theme-switching] {
+  --control-fade: 0s;
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(root) {
+  animation-duration: var(--fade-duration);
+  animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
   :root {
     --motion-plane: perspective(1000px) translateZ(0.01px);
   }
@@ -251,8 +272,7 @@ main:focus {
   color: var(--muted);
   transition:
     background-color var(--control-fade),
-    color var(--control-fade),
-    transform var(--button-move, var(--control-move));
+    color var(--control-fade);
 }
 
 @media (min-width: 761px) and (pointer: fine) {
@@ -397,11 +417,11 @@ main:focus {
     border-color var(--control-fade);
 }
 .explore .icon {
-  transform: var(--motion-plane) translateY(0);
-  transition: transform var(--control-move);
+  transform: var(--motion-plane) translateY(var(--control-shift, 0px));
+  transition: --control-shift 200ms var(--control-ease);
 }
 :where([data-hover]) .explore:hover .icon {
-  transform: var(--motion-plane) translateY(3px);
+  --control-shift: 4px;
 }
 :where([data-hover]) .explore:hover {
   border-color: var(--ink);
@@ -422,7 +442,10 @@ main:focus {
 @keyframes welcome-rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -469,6 +492,7 @@ main:focus {
 .navigation-button {
   --icon-size: 20px;
   position: relative;
+  transform: translate(0);
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -480,17 +504,19 @@ main:focus {
   line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
-  transform: var(--motion-plane) scale(1);
   transition:
     color var(--control-fade),
-    background-color var(--control-fade),
-    transform var(--control-move);
+    background-color var(--control-fade);
 }
 
 .navigation-button > .icon {
+  color: var(--muted);
   transition: color var(--control-fade);
 }
-.navigation-button[aria-current='page'] > .icon {
+:where([data-hover]) .navigation-button:hover > .icon {
+  color: var(--accent);
+}
+.navigation-button:is(:focus-visible, [aria-current='page']) > .icon {
   color: var(--ink);
 }
 .navigation-button::after {
@@ -519,21 +545,8 @@ main:focus {
   }
 }
 
-.navigation-button:is(:focus-visible, [data-entry-active]) {
-  transform: var(--motion-plane) scale(1.018);
-}
-
-:is(.preference-button, .project-action) {
-  --lift: 2px;
-  transform: var(--motion-plane) translateY(var(--button-y, 0px))
-    scale(var(--button-scale, 1));
-}
-@media (prefers-reduced-motion: no-preference) {
-  :where([data-hover]) .project-action:hover::after {
-    content: '';
-    position: absolute;
-    inset: -1px -1px calc(-1px - var(--lift));
-  }
+.navigation-button[data-entry-active]::after {
+  opacity: 1;
 }
 
 .tooltip-label {
@@ -550,10 +563,8 @@ main:focus {
   font-weight: var(--text-weight);
   text-align: left;
   visibility: hidden;
-  transform: var(--motion-plane) translateY(5px);
   pointer-events: none;
   transition:
-    transform var(--control-move),
     opacity 210ms ease,
     visibility 210ms;
 }
@@ -563,15 +574,10 @@ main:focus {
   z-index: 1;
 }
 
-.tooltip-trigger:focus-visible {
-  --button-y: calc(-1 * var(--lift));
-}
-
 :where([data-hover]) .tooltip-trigger:hover > .tooltip-label,
 .tooltip-trigger:focus-visible > .tooltip-label {
   opacity: 1;
   visibility: visible;
-  transform: var(--motion-plane) translateY(0);
 }
 
 .preferences-controls .tooltip-label,
@@ -595,13 +601,6 @@ main:focus {
   opacity: 0;
   visibility: hidden;
   transition-delay: 0s;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :is(.preference-button, .project-action):active {
-    --button-scale: 0.98;
-    --button-move: 180ms ease;
-  }
 }
 
 .section-lead,
@@ -744,27 +743,51 @@ main:focus {
 
 .project-action {
   --icon-size: 17px;
-  background: var(--raised);
-  border: 1px solid var(--line);
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 12px;
   color: var(--interactive);
   font-size: 16px;
   line-height: 1.25;
   text-decoration: none;
-  transition:
-    border-color var(--control-fade),
-    color var(--control-fade),
-    transform var(--button-move, var(--control-move));
 }
 
-:where([data-hover]) .project-action:hover {
-  border-color: var(--ink);
+.project-action-content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  transition:
+    border-color var(--control-fade),
+    background-color var(--control-fade),
+    --control-shift 200ms var(--control-ease);
+}
+
+:where([data-hover]) .project-action:hover,
+.project-action:focus-visible {
   color: var(--interactive-hover);
-  --button-y: calc(-1 * var(--lift));
+
+  & > .project-action-content {
+    border-color: var(--ink);
+    transition-timing-function: ease-in, ease, var(--control-ease);
+  }
+}
+
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-action-content {
+    transform: var(--motion-plane) translateY(var(--control-shift, 0px));
+  }
+  :where([data-hover]) .project-action:hover > .project-action-content,
+  .project-action:focus-visible > .project-action-content {
+    --control-shift: -4px;
+  }
+}
+
+.preference-button:active,
+.project-action:active > .project-action-content {
+  background-color: color-mix(in srgb, var(--ink) 14%, var(--raised));
 }
 
 .project-downloads {
@@ -932,10 +955,8 @@ main:focus {
   color: var(--foreground);
   text-align: left;
   visibility: hidden;
-  transform: var(--motion-plane) translateY(6px);
   pointer-events: none;
   transition:
-    transform var(--control-move),
     opacity 210ms ease,
     visibility 210ms;
 }
@@ -953,7 +974,6 @@ main:focus {
 .profile-link[data-profile-open] > .profile-preview {
   opacity: 1;
   visibility: visible;
-  transform: var(--motion-plane) translateY(0);
   pointer-events: auto;
 }
 
@@ -1074,6 +1094,10 @@ main:focus {
   .navigation-toggle-close {
     display: grid;
     grid-area: 1 / 1;
+  }
+  .navigation-toggle-open,
+  .navigation-toggle-close {
+    transform: var(--motion-plane) rotate(0) scale(1);
     transition:
       opacity var(--control-fade),
       transform var(--control-move);
@@ -1082,22 +1106,21 @@ main:focus {
   :root[data-theme='dark'] [data-theme-toggle] > .icon:last-of-type,
   :root[data-theme='light'] [data-theme-toggle] > .icon:first-of-type {
     opacity: 0;
-    transform: rotate(-45deg) scale(0.65);
   }
 
   .navigation-toggle-close {
     opacity: 0;
-    transform: rotate(-90deg) scale(0.8);
+    transform: var(--motion-plane) rotate(-90deg) scale(0.8);
   }
 
   .navigation-toggle[aria-expanded='true'] .navigation-toggle-open {
     opacity: 0;
-    transform: rotate(90deg) scale(0.8);
+    transform: var(--motion-plane) rotate(90deg) scale(0.8);
   }
 
   .navigation-toggle[aria-expanded='true'] .navigation-toggle-close {
     opacity: 1;
-    transform: rotate(0) scale(1);
+    transform: var(--motion-plane) rotate(0) scale(1);
   }
 
   [data-navigation-ready] .navigation-links {
@@ -1267,7 +1290,6 @@ main:focus {
   .profile-preview {
     top: auto;
     bottom: calc(100% + 10px);
-    transform: var(--motion-plane) translateY(-6px);
   }
   .profile-preview::before {
     inset: auto 0 -12px;
@@ -1318,11 +1340,9 @@ main:focus {
 @keyframes card-arrive {
   from {
     opacity: 0.25;
-    translate: 0 16px;
   }
   to {
     opacity: 1;
-    translate: 0 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1334,8 +1354,7 @@ main:focus {
     scroll-behavior: auto !important;
   }
 
-  .explore .icon,
-  :is(.preference-button, .project-action, .navigation-button) {
+  .explore .icon {
     transform: none !important;
   }
 }
