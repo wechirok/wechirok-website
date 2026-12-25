@@ -108,10 +108,12 @@ const canonical =
       {site.skipLink}
     </a>
     <Preferences showNavigation={page !== 'notFound'} />
-    <main id="main" class="page-shell" tabindex="-1">
-      <slot />
-    </main>
-    {page !== 'notFound' && <Footer />}
+    <div class="page-content">
+      <main id="main" class="page-shell" tabindex="-1">
+        <slot />
+      </main>
+      {page !== 'notFound' && <Footer />}
+    </div>
     <script>
       import '../scripts/hover';
       import '../scripts/preferences';

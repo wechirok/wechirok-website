@@ -81,11 +81,11 @@ test('wheel units and dominant swipe axes are normalized', () => {
   assert.equal(swipeIntent(100, 100, 72), null);
 });
 
-// Exercise the event adapter with browser-shaped event targets, without a DOM dependency.
 function browser(t) {
   class Surface {
     listeners = new Map();
     parentElement = null;
+    scrollTop = 0;
     scrollHeight = 0;
     clientHeight = 0;
     scrollWidth = 0;
@@ -114,7 +114,11 @@ function browser(t) {
   }
   const root = new Surface();
   const viewport = new Surface();
-  const page = { scrollTop: 0, scrollHeight: 2000 };
+  const page = new Surface();
+  page.scrollHeight = 2000;
+  page.clientHeight = 800;
+  const content = new Surface();
+  root.parentElement = content;
   let section = 'about';
   let busy = false;
   let menu = false;
@@ -145,7 +149,8 @@ function browser(t) {
         : delete globalThis[name],
     );
   }
-  attachSectionGestures(root, {
+  attachSectionGestures({
+    scrollContainer: () => (content.clientHeight ? content : page),
     section: () => section,
     busy: () => busy,
     canNavigate: () => true,
@@ -174,6 +179,7 @@ function browser(t) {
     root,
     viewport,
     page,
+    content,
     moves,
     point,
     start,
@@ -265,6 +271,47 @@ test('short vertical swipes switch at the bottom and top', (t) => {
     { direction: 1, axis: 'vertical' },
     { direction: -1, axis: 'vertical' },
   ]);
+});
+
+test('mobile swipes follow the content edges while the document stays still', (t) => {
+  const b = browser(t);
+  b.page.scrollHeight = b.page.clientHeight;
+  b.content.overflowY = 'auto';
+  b.content.clientHeight = 740;
+  b.content.scrollHeight = 8340;
+  b.start();
+  b.move(200, 320);
+  b.end(200, 380);
+  b.content.scrollTop = 7600;
+  b.start();
+  b.move(200, 280);
+  b.end(200, 220);
+  assert.deepEqual(b.moves, [
+    { direction: -1, axis: 'vertical' },
+    { direction: 1, axis: 'vertical' },
+  ]);
+  assert.equal(b.page.scrollTop, 0);
+});
+
+test('wheel and touch scroll inside the mobile content before switching sections', (t) => {
+  const b = browser(t);
+  b.page.scrollHeight = b.page.clientHeight;
+  b.content.overflowY = 'auto';
+  b.content.clientHeight = 740;
+  b.content.scrollHeight = 8340;
+  b.content.scrollTop = 7550;
+  const wheel = b.viewport.emit('wheel', {
+    target: b.root,
+    deltaY: 100,
+    deltaX: 0,
+    deltaMode: 0,
+  });
+  assert.equal(wheel.defaultPrevented, false);
+  b.start();
+  assert.equal(b.move(200, 280).defaultPrevented, false);
+  b.content.scrollTop = 7600;
+  b.end(200, 220);
+  assert.deepEqual(b.moves, []);
 });
 
 test('taps, short gestures, diagonals and canceled touches do not navigate', (t) => {
