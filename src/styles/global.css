@@ -251,6 +251,22 @@ main:focus {
     display: flex !important;
     visibility: hidden;
   }
+
+  @media (max-width: 760px), (pointer: coarse) {
+    :root {
+      overflow-x: clip;
+    }
+
+    body {
+      padding-top: calc(var(--header-offset) + var(--header));
+    }
+
+    .preferences-bar {
+      position: fixed;
+      inset-inline: 0;
+      margin-top: 0;
+    }
+  }
 }
 
 .preference-group {
